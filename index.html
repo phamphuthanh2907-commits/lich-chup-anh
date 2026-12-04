@@ -1649,9 +1649,23 @@
             <div class="settings-row">
               <div>
                 <div class="settings-row-title" style="font-size:14px;">Đọc câu trả lời bằng giọng nói</div>
-                <div class="settings-row-sub">Tự động phát âm thanh tiếng Việt khi Gemini trả lời</div>
+                <div class="settings-row-sub">Dùng giọng AI tự nhiên của Gemini (tự lùi về giọng máy nếu mất mạng)</div>
               </div>
               <button type="button" class="ios-switch on" id="ttsSwitch" role="switch" aria-checked="true" aria-label="Bật đọc giọng nói"></button>
+            </div>
+            <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label class="form-label" for="geminiVoiceSelect" style="margin:0;">Giọng đọc của Thông</label>
+                <button type="button" class="text-btn" id="testVoiceBtn" style="padding:2px 8px; font-size:12px;">🔊 Nghe thử</button>
+              </div>
+              <select class="form-select" id="geminiVoiceSelect">
+                <option value="Aoede">✨ Aoede — Nữ, ấm áp tự nhiên (Gemini AI)</option>
+                <option value="Zephyr">✨ Zephyr — Nữ, nhẹ nhàng dễ nghe (Gemini AI)</option>
+                <option value="Kore">✨ Kore — Nữ, rõ ràng chuyên nghiệp (Gemini AI)</option>
+                <option value="Puck">✨ Puck — Nam, trẻ trung thân thiện (Gemini AI)</option>
+                <option value="Charon">✨ Charon — Nam, trầm ấm (Gemini AI)</option>
+                <option value="device">📱 Giọng mặc định của iPhone (Offline)</option>
+              </select>
             </div>
           </div>
         </div>
@@ -1824,7 +1838,8 @@
         },
         geminiConfig: {
           apiKey: '',
-          model: 'gemini-flash-latest'
+          model: 'gemini-flash-latest',
+          voiceName: 'Aoede'
         },
         aiMode: 'voice',
         wakeWordEnabled: false,
@@ -2695,6 +2710,8 @@
         document.getElementById('syncFirebaseUrl').value = state.syncConfig.firebaseUrl || '';
         document.getElementById('geminiApiKeyInput').value = state.geminiConfig.apiKey || '';
         document.getElementById('geminiModelSelect').value = state.geminiConfig.model || 'gemini-flash-latest';
+        const vSel = document.getElementById('geminiVoiceSelect');
+        if (vSel) vSel.value = state.geminiConfig.voiceName || 'Aoede';
 
         const wrap = document.getElementById('crewManageList');
         wrap.innerHTML = '';
@@ -3255,13 +3272,23 @@
       let wakeRec = null;
       let voiceState = 'idle'; // idle | listening | thinking | speaking
       let lastVoiceReply = '';
+      let lastAudioUrl = null;
+      let lastAudioVoice = '';
       let cachedViVoice = null;
+      const ttsAudio = new Audio();
+      ttsAudio.playsInline = true;
+      ttsAudio.preload = 'auto';
+      let audioUnlocked = false;
+
+      // Tiny silent WAV (44 bytes + 2 bytes silence) to unlock iOS Safari <audio> inside user tap
+      const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
       function loadVietnameseVoice() {
         try {
           if (!window.speechSynthesis) return;
           const voices = window.speechSynthesis.getVoices() || [];
           cachedViVoice =
+            voices.find(v => (v.lang || '').toLowerCase() === 'vi-vn' && /enhanced|premium|siri/i.test(v.name || '')) ||
             voices.find(v => (v.lang || '').toLowerCase() === 'vi-vn') ||
             voices.find(v => (v.lang || '').toLowerCase().startsWith('vi')) ||
             null;
@@ -3274,19 +3301,112 @@
         }
       }
 
-      // iOS Safari requires unlocking speechSynthesis synchronously inside a user tap
+      // Unlock both <audio> (for Gemini AI natural voice) and speechSynthesis (for offline fallback) on iOS tap
       function unlockIosSpeech() {
         try {
-          if (!window.speechSynthesis) return;
-          loadVietnameseVoice();
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(' ');
-          u.lang = 'vi-VN';
-          u.volume = 0;
-          u.rate = 10;
-          window.speechSynthesis.speak(u);
-          window.speechSynthesis.resume();
+          if (!audioUnlocked) {
+            ttsAudio.src = SILENT_WAV_URI;
+            ttsAudio.volume = 0.01;
+            const p = ttsAudio.play();
+            if (p && p.then) {
+              p.then(() => {
+                ttsAudio.pause();
+                ttsAudio.volume = 1;
+                audioUnlocked = true;
+              }).catch(() => { ttsAudio.volume = 1; });
+            }
+          }
         } catch (e) {}
+        try {
+          if (window.speechSynthesis) {
+            loadVietnameseVoice();
+            const u = new SpeechSynthesisUtterance(' ');
+            u.lang = 'vi-VN';
+            u.volume = 0;
+            u.rate = 10;
+            window.speechSynthesis.speak(u);
+          }
+        } catch (e) {}
+      }
+
+      function pcmBase64ToWavUrl(base64Pcm, sampleRate) {
+        const bin = atob(base64Pcm);
+        const pcmLen = bin.length;
+        const buf = new ArrayBuffer(44 + pcmLen);
+        const view = new DataView(buf);
+        const writeStr = (off, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+        };
+        const sr = sampleRate || 24000;
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + pcmLen, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, 1, true); // mono
+        view.setUint32(24, sr, true);
+        view.setUint32(28, sr * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, pcmLen, true);
+        const bytes = new Uint8Array(buf, 44);
+        for (let i = 0; i < pcmLen; i++) bytes[i] = bin.charCodeAt(i);
+        return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      }
+
+      async function fetchGeminiTtsUrl(text, voiceName) {
+        const apiKey = (state.geminiConfig.apiKey || '').trim();
+        if (!apiKey || !navigator.onLine) throw new Error('offline');
+
+        const ttsModels = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
+        const body = {
+          contents: [{ parts: [{ text: 'Đọc tự nhiên, thân thiện bằng tiếng Việt: ' + text }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: voiceName || 'Aoede' }
+              }
+            }
+          }
+        };
+
+        let lastErr = null;
+        for (const m of ttsModels) {
+          try {
+            const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent';
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+              },
+              body: JSON.stringify(body)
+            });
+            if (!res.ok) {
+              lastErr = new Error('HTTP ' + res.status);
+              continue;
+            }
+            const data = await res.json();
+            const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+            const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+            if (!audioPart) continue;
+
+            const mime = (audioPart.inlineData.mimeType || '').toLowerCase();
+            const b64 = audioPart.inlineData.data;
+            if (mime.includes('wav') || mime.includes('mpeg') || mime.includes('mp3') || mime.includes('ogg')) {
+              return 'data:' + audioPart.inlineData.mimeType + ';base64,' + b64;
+            }
+            const rateMatch = mime.match(/rate=(\d+)/);
+            const rate = rateMatch ? Number(rateMatch[1]) : 24000;
+            return pcmBase64ToWavUrl(b64, rate);
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        throw lastErr || new Error('TTS unavailable');
       }
 
       function playWakeChime() {
@@ -3326,6 +3446,10 @@
 
       function stopSpeaking() {
         try {
+          ttsAudio.pause();
+          ttsAudio.currentTime = 0;
+        } catch (e) {}
+        try {
           if (window.speechSynthesis) window.speechSynthesis.cancel();
         } catch (e) {}
         if (voiceState === 'speaking') {
@@ -3353,60 +3477,96 @@
         return chunks;
       }
 
-      function speakVietnamese(text, onDone) {
-        lastVoiceReply = String(text || '').trim();
-        const replayBtn = document.getElementById('replaySpeakBtn');
-        if (replayBtn) replayBtn.style.display = lastVoiceReply ? 'inline-flex' : 'none';
-
-        if (!state.ttsEnabled || !window.speechSynthesis || !lastVoiceReply) {
+      function speakWithDeviceFallback(text, onDone) {
+        if (!window.speechSynthesis) {
+          setVoiceUi('idle', 'Bấm micro để nói tiếp', '');
           if (onDone) onDone();
           return;
         }
-        try {
-          // Wait briefly so iOS finishes releasing the mic session to speaker output
-          setTimeout(() => {
-            try {
-              loadVietnameseVoice();
-              window.speechSynthesis.cancel();
-              const chunks = splitForIosSpeech(lastVoiceReply);
-              if (!chunks.length) {
+        setTimeout(() => {
+          try {
+            loadVietnameseVoice();
+            window.speechSynthesis.cancel();
+            const chunks = splitForIosSpeech(text);
+            if (!chunks.length) { if (onDone) onDone(); return; }
+            setVoiceUi('speaking', 'Thông đang trả lời (giọng máy)...', 'Bấm "Dừng đọc" để ngắt');
+            let idx = 0;
+            function speakNext() {
+              if (idx >= chunks.length || voiceState !== 'speaking') {
+                setVoiceUi('idle', 'Bấm micro để nói tiếp', 'Hoặc bấm "Nghe lại câu trả lời" bên dưới');
                 if (onDone) onDone();
                 return;
               }
-              setVoiceUi('speaking', 'Thông đang trả lời...', 'Bấm "Dừng đọc" hoặc kiểm tra nút gạt im lặng iPhone');
-
-              let idx = 0;
-              function speakNext() {
-                if (idx >= chunks.length || voiceState !== 'speaking') {
-                  setVoiceUi('idle', 'Bấm micro để nói tiếp', 'Hoặc bấm "Nghe lại câu trả lời" bên dưới');
-                  if (onDone) onDone();
-                  return;
-                }
-                const utter = new SpeechSynthesisUtterance(chunks[idx]);
-                utter.lang = 'vi-VN';
-                utter.volume = 1;
-                utter.rate = 1.0;
-                if (cachedViVoice) utter.voice = cachedViVoice;
-                utter.onend = () => {
-                  idx += 1;
-                  speakNext();
-                };
-                utter.onerror = () => {
-                  setVoiceUi('idle', 'Bấm "Nghe lại câu trả lời" để phát tiếng', 'Lưu ý: tắt cần gạt im lặng bên hông iPhone');
-                  if (onDone) onDone();
-                };
-                window.speechSynthesis.speak(utter);
-                window.speechSynthesis.resume();
-              }
-              speakNext();
-            } catch (e) {
-              setVoiceUi('idle', 'Bấm "Nghe lại câu trả lời" để phát tiếng', '');
-              if (onDone) onDone();
+              const utter = new SpeechSynthesisUtterance(chunks[idx]);
+              utter.lang = 'vi-VN';
+              utter.volume = 1;
+              utter.rate = 1.0;
+              if (cachedViVoice) utter.voice = cachedViVoice;
+              utter.onend = () => { idx += 1; speakNext(); };
+              utter.onerror = () => {
+                setVoiceUi('idle', 'Bấm "Nghe lại câu trả lời" để phát tiếng', 'Kiểm tra nút gạt im lặng bên hông iPhone');
+                if (onDone) onDone();
+              };
+              window.speechSynthesis.speak(utter);
+              window.speechSynthesis.resume();
             }
-          }, 180);
-        } catch (e) {
-          setVoiceUi('idle', 'Bấm micro để nói tiếp', '');
+            speakNext();
+          } catch (e) {
+            setVoiceUi('idle', 'Bấm "Nghe lại câu trả lời" để phát tiếng', '');
+            if (onDone) onDone();
+          }
+        }, 160);
+      }
+
+      async function speakVietnamese(text, onDone, isReplay) {
+        const cleanText = String(text || '').trim();
+        if (cleanText !== lastVoiceReply) {
+          if (lastAudioUrl && lastAudioUrl.startsWith('blob:')) {
+            try { URL.revokeObjectURL(lastAudioUrl); } catch (e) {}
+          }
+          lastAudioUrl = null;
+          lastVoiceReply = cleanText;
+        }
+        const replayBtn = document.getElementById('replaySpeakBtn');
+        if (replayBtn) replayBtn.style.display = cleanText ? 'inline-flex' : 'none';
+
+        if (!state.ttsEnabled || !cleanText) {
           if (onDone) onDone();
+          return;
+        }
+
+        const voiceChoice = state.geminiConfig.voiceName || 'Aoede';
+        if (voiceChoice === 'device' || !(state.geminiConfig.apiKey || '').trim() || !navigator.onLine) {
+          speakWithDeviceFallback(cleanText, onDone);
+          return;
+        }
+
+        try {
+          let audioUrl = (isReplay && lastAudioUrl && lastAudioVoice === voiceChoice) ? lastAudioUrl : null;
+          if (!audioUrl) {
+            setVoiceUi('thinking', 'Đang tạo giọng nói ' + voiceChoice + '...', 'Giọng tự nhiên từ Gemini AI');
+            audioUrl = await fetchGeminiTtsUrl(cleanText, voiceChoice);
+            if (lastAudioUrl && lastAudioUrl.startsWith('blob:') && lastAudioUrl !== audioUrl) {
+              try { URL.revokeObjectURL(lastAudioUrl); } catch (e) {}
+            }
+            lastAudioUrl = audioUrl;
+            lastAudioVoice = voiceChoice;
+          }
+
+          setVoiceUi('speaking', 'Thông đang trả lời (' + voiceChoice + ')...', 'Bấm "Dừng đọc" hoặc micro để ngắt');
+          ttsAudio.src = audioUrl;
+          ttsAudio.volume = 1;
+          ttsAudio.onended = () => {
+            setVoiceUi('idle', 'Bấm micro để nói tiếp', 'Hoặc bấm "Nghe lại câu trả lời" bên dưới');
+            if (onDone) onDone();
+          };
+          ttsAudio.onerror = () => {
+            speakWithDeviceFallback(cleanText, onDone);
+          };
+          await ttsAudio.play();
+        } catch (err) {
+          // Graceful fallback to iPhone voice if Gemini TTS hits quota or playback blocked
+          speakWithDeviceFallback(cleanText, onDone);
         }
       }
 
@@ -3905,8 +4065,21 @@
             const sw = document.getElementById('ttsSwitch');
             sw.classList.add('on');
             sw.setAttribute('aria-checked', 'true');
-            speakVietnamese(lastVoiceReply);
+            speakVietnamese(lastVoiceReply, null, true);
           }
+        });
+        document.getElementById('geminiVoiceSelect').addEventListener('change', (e) => {
+          state.geminiConfig.voiceName = e.target.value;
+          persistState(false);
+          showToast('Đã đổi giọng sang: ' + e.target.value);
+        });
+        document.getElementById('testVoiceBtn').addEventListener('click', () => {
+          unlockIosSpeech();
+          state.ttsEnabled = true;
+          const sw = document.getElementById('ttsSwitch');
+          sw.classList.add('on');
+          sw.setAttribute('aria-checked', 'true');
+          speakVietnamese('Chào bạn, mình là Thông, trợ lý lịch quay chụp của bạn. Hôm nay bạn cần kiểm tra lịch nào?', null, false);
         });
         document.getElementById('wakeWordSwitch').addEventListener('click', () => {
           unlockIosSpeech();
