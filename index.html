@@ -1,0 +1,3271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ShootCal — Lịch Quay Chụp iOS</title>
+  <meta name="description" content="Ứng dụng PWA quản lý lịch quay phim, chụp ảnh, hậu kỳ, doanh thu và đồng bộ ekip theo phong cách iOS." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ShootCal" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#F2F2F7" id="themeColorMeta" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --bg-elevated: #FFFFFF;
+      --bg-secondary: #E5E5EA;
+      --bg-tertiary: #F9F9FB;
+      --glass: rgba(249, 249, 251, 0.84);
+      --glass-border: rgba(60, 60, 67, 0.14);
+      --separator: rgba(60, 60, 67, 0.12);
+      --text: #000000;
+      --text-secondary: #6C6C70;
+      --text-tertiary: #8E8E93;
+      --ios-red: #FF3B30;
+      --ios-blue: #007AFF;
+      --ios-green: #34C759;
+      --ios-orange: #FF9500;
+      --ios-purple: #AF52DE;
+      --ios-pink: #FF2D55;
+      --ios-teal: #5AC8FA;
+      --ios-indigo: #5856D6;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.dark {
+      --bg: #000000;
+      --bg-elevated: #1C1C1E;
+      --bg-secondary: #2C2C2E;
+      --bg-tertiary: #141416;
+      --glass: rgba(28, 28, 30, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --separator: rgba(255, 255, 255, 0.11);
+      --text: #FFFFFF;
+      --text-secondary: #AEAEB2;
+      --text-tertiary: #8E8E93;
+      --ios-red: #FF453A;
+      --ios-blue: #0A84FF;
+      --ios-green: #30D158;
+      --ios-orange: #FF9F0A;
+      --ios-purple: #BF5AF2;
+      --ios-pink: #FF375F;
+      --ios-teal: #64D2FF;
+      --ios-indigo: #5E5CE6;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-bottom: calc(74px + var(--safe-bottom));
+    }
+
+    /* iOS Navigation Bar */
+    .ios-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: transform 0.15s ease;
+    }
+    .sync-pill:active { transform: scale(0.96); }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ios-green);
+      flex-shrink: 0;
+    }
+    .sync-dot.offline { background: var(--ios-orange); }
+    .sync-dot.pending { background: var(--ios-blue); }
+    .sync-dot.error { background: var(--ios-red); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ios-red);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .icon-btn:hover { background: var(--bg-secondary); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.neutral { color: var(--text); }
+    .icon-btn.primary-add {
+      background: var(--ios-red);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(255, 59, 48, 0.32);
+    }
+
+    .text-btn {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ios-red);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .text-btn:hover { background: var(--bg-secondary); }
+
+    /* Segmented Control (iOS) */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-secondary);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+      width: 100%;
+    }
+    .segmented-btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .segmented-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+
+    /* Main Content Container */
+    .main-content {
+      flex: 1;
+      padding: 14px 16px 24px;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Calendar Split Layout (Responsive) */
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) {
+      .calendar-layout {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .ios-card {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--separator);
+      overflow: hidden;
+    }
+
+    .card-pad { padding: 14px 16px; }
+
+    /* Calendar Month Header & Controls */
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .month-label {
+      font-size: 17px;
+      font-weight: 700;
+      min-width: 136px;
+      text-align: center;
+      letter-spacing: -0.2px;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--separator);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .chip.active {
+      background: var(--ios-red);
+      color: #FFFFFF;
+      border-color: var(--ios-red);
+    }
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* Month Grid */
+    .weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      padding: 6px 4px 8px;
+      border-bottom: 1px solid var(--separator);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 6px 4px 10px;
+      row-gap: 4px;
+    }
+
+    .day-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 5px 2px 6px;
+      min-height: 54px;
+      border-radius: 12px;
+      position: relative;
+      transition: background 0.12s ease;
+    }
+    .day-cell:hover { background: var(--bg-secondary); }
+    .day-cell.other-month { opacity: 0.34; }
+
+    .day-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .day-cell.today .day-num {
+      color: var(--ios-red);
+      font-weight: 700;
+    }
+    .day-cell.selected .day-num {
+      background: var(--text);
+      color: var(--bg-elevated);
+      font-weight: 700;
+    }
+    .day-cell.today.selected .day-num {
+      background: var(--ios-red);
+      color: #FFFFFF;
+    }
+
+    .day-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 7px;
+    }
+    .event-dot {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+    }
+    .conflict-badge-dot {
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ios-orange);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Week Strip */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      padding: 10px 8px;
+    }
+    .week-day-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .week-day-btn.selected {
+      background: var(--ios-red);
+      color: #FFFFFF;
+    }
+    .week-day-btn.selected .week-dow { color: rgba(255,255,255,0.85); }
+    .week-dow { font-size: 11px; font-weight: 600; color: var(--text-tertiary); }
+    .week-num { font-size: 16px; font-weight: 700; }
+
+    /* Search Bar (iOS style) */
+    .ios-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .ios-search input {
+      border: none;
+      background: none;
+      outline: none;
+      width: 100%;
+      font-size: 15px;
+    }
+    .ios-search input::placeholder { color: var(--text-tertiary); }
+
+    /* Selected Day Agenda Header */
+    .agenda-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .agenda-date-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .agenda-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Conflict Warning Banner */
+    .conflict-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255, 149, 0, 0.14);
+      border: 1px solid rgba(255, 149, 0, 0.35);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .conflict-banner strong { color: var(--ios-orange); }
+
+    /* Job Card (iOS Event Style) */
+    .job-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .job-card {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--separator);
+      padding: 12px 14px;
+      display: flex;
+      gap: 12px;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .job-card:active { transform: scale(0.99); }
+    .job-card.has-conflict { border-color: var(--ios-orange); }
+
+    .job-accent-bar {
+      width: 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .job-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .job-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .job-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 3px;
+      line-height: 1.3;
+    }
+
+    .job-time {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .job-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-top: 4px;
+    }
+    .job-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .job-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-unpaid { background: rgba(255, 149, 0, 0.16); color: #C96A00; }
+    body.dark .pill-unpaid { color: #FFB340; }
+    .pill-deposit { background: rgba(0, 122, 255, 0.15); color: var(--ios-blue); }
+    .pill-paid { background: rgba(52, 199, 89, 0.16); color: #1E8E3E; }
+    body.dark .pill-paid { color: #30D158; }
+    .pill-stage { background: var(--bg-secondary); color: var(--text-secondary); }
+    .pill-overdue { background: rgba(255, 59, 48, 0.16); color: var(--ios-red); }
+    .pill-cat { background: rgba(142, 142, 147, 0.15); color: var(--text); }
+
+    .job-finance-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--separator);
+      font-size: 12px;
+    }
+
+    .price-strong { font-weight: 700; color: var(--text); }
+    .owe-text { font-weight: 600; color: var(--ios-orange); }
+    .paid-text { font-weight: 600; color: var(--ios-green); }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 16px;
+      color: var(--text-secondary);
+    }
+    .empty-state p { margin: 8px 0 14px; font-size: 14px; }
+
+    .ios-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .ios-btn:active { transform: scale(0.97); }
+    .ios-btn-primary { background: var(--ios-red); color: #FFFFFF; }
+    .ios-btn-blue { background: var(--ios-blue); color: #FFFFFF; }
+    .ios-btn-green { background: var(--ios-green); color: #FFFFFF; }
+    .ios-btn-secondary { background: var(--bg-secondary); color: var(--text); }
+    .ios-btn-danger { background: rgba(255, 59, 48, 0.14); color: var(--ios-red); }
+    .ios-btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+
+    /* Post-Production & Revenue KPI Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .kpi-val {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+
+    /* SVG Bar Chart Container */
+    .chart-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--separator);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-sq { width: 9px; height: 9px; border-radius: 3px; }
+
+    /* Settings Grouped List (iOS Settings style) */
+    .settings-section {
+      margin-bottom: 18px;
+    }
+    .settings-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      padding: 0 12px 6px;
+      letter-spacing: 0.3px;
+    }
+    .settings-group {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--separator);
+      overflow: hidden;
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--separator);
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-row-title { font-size: 15px; font-weight: 500; }
+    .settings-row-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      width: 50px;
+      height: 30px;
+      background: var(--bg-secondary);
+      border-radius: 999px;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+    .ios-switch.on { background: var(--ios-green); }
+    .ios-switch.on::after { transform: translateX(20px); }
+
+    /* Bottom Tab Bar (iOS) */
+    .ios-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--glass-border);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+    }
+    .tabbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      color: var(--text-tertiary);
+      font-size: 10.5px;
+      font-weight: 600;
+      position: relative;
+    }
+    .tab-btn.active { color: var(--ios-red); }
+    .tab-badge {
+      position: absolute;
+      top: 0;
+      right: calc(50% - 20px);
+      background: var(--ios-red);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* iOS Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+
+    .ios-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      background: var(--bg);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      animation: sheetUp 0.22s ease-out;
+    }
+    @media (min-width: 640px) {
+      .ios-sheet { border-radius: 20px; max-height: 88vh; }
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--separator);
+    }
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .sheet-body {
+      padding: 14px 16px calc(22px + var(--safe-bottom));
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Form Controls */
+    .form-group {
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--separator);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .form-row {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--separator);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-row:last-child { border-bottom: none; }
+    .form-row-inline {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      border: none;
+      background: var(--bg-tertiary);
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 15px;
+      outline: none;
+      border: 1px solid transparent;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--ios-blue);
+    }
+    .form-textarea { min-height: 74px; resize: vertical; }
+
+    .crew-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .crew-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--bg-secondary);
+      color: var(--text);
+      border: 1px solid transparent;
+    }
+    .crew-chip.selected {
+      background: rgba(0, 122, 255, 0.16);
+      color: var(--ios-blue);
+      border-color: var(--ios-blue);
+      font-weight: 600;
+    }
+
+    /* Detail Quick Actions */
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .quick-action-tile {
+      background: var(--bg-elevated);
+      border: 1px solid var(--separator);
+      border-radius: 12px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ios-blue);
+      text-decoration: none;
+    }
+    .quick-action-tile.disabled { opacity: 0.4; pointer-events: none; }
+
+    /* Toast Notification */
+    .ios-toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      z-index: 80;
+      background: rgba(28, 28, 30, 0.94);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.24s ease;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    body.dark .ios-toast { background: rgba(242, 242, 247, 0.96); color: #000000; }
+    .ios-toast.show { transform: translateX(-50%) translateY(0); }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .template-preview {
+      white-space: pre-wrap;
+      background: var(--bg-elevated);
+      border: 1px solid var(--separator);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="ios-toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top iOS Header -->
+    <header class="ios-header">
+      <div class="header-row">
+        <div class="header-title-group">
+          <h1 class="header-title" id="headerTitle">Lịch Quay Chụp</h1>
+          <button type="button" class="sync-pill" id="syncStatusPill" title="Trạng thái đồng bộ Ekip">
+            <span class="sync-dot" id="syncDot"></span>
+            <span id="syncPillText">Ngoại tuyến</span>
+          </button>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="icon-btn neutral" id="themeToggleBtn" title="Đổi chế độ Sáng/Tối" aria-label="Đổi chế độ Sáng/Tối">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button type="button" class="icon-btn primary-add" id="openAddJobBtn" title="Thêm lịch mới" aria-label="Thêm lịch mới">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB 1: CALENDAR -->
+      <section id="tab-calendar" class="tab-view active">
+        <div class="cal-controls">
+          <div style="min-width: 230px; flex: 1; max-width: 300px;">
+            <div class="segmented" role="tablist" aria-label="Chế độ xem lịch">
+              <button type="button" class="segmented-btn active" data-calmode="month">Tháng</button>
+              <button type="button" class="segmented-btn" data-calmode="week">Tuần</button>
+              <button type="button" class="segmented-btn" data-calmode="list">Danh sách</button>
+            </div>
+          </div>
+          <div class="month-nav">
+            <button type="button" class="text-btn" id="todayBtn">Hôm nay</button>
+            <button type="button" class="icon-btn neutral" id="prevPeriodBtn" aria-label="Trước">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span class="month-label" id="monthYearLabel">Tháng 12, 2026</span>
+            <button type="button" class="icon-btn neutral" id="nextPeriodBtn" aria-label="Sau">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Payment & Crew Filter Chips -->
+        <div class="filter-chips" id="calendarFilters">
+          <button type="button" class="chip active" data-payfilter="all">Tất cả</button>
+          <button type="button" class="chip" data-payfilter="unpaid"><span class="chip-dot" style="background:var(--ios-orange)"></span>Chờ thanh toán</button>
+          <button type="button" class="chip" data-payfilter="deposit"><span class="chip-dot" style="background:var(--ios-blue)"></span>Trả 1 phần / Cọc</button>
+          <button type="button" class="chip" data-payfilter="paid"><span class="chip-dot" style="background:var(--ios-green)"></span>Đã thanh toán</button>
+        </div>
+
+        <div class="calendar-layout" id="calendarLayout">
+          <!-- Left: Calendar View -->
+          <div id="calendarPrimaryPane">
+            <div class="ios-card" id="monthViewCard">
+              <div class="weekdays-row">
+                <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
+              </div>
+              <div class="days-grid" id="daysGrid"></div>
+            </div>
+
+            <div class="ios-card" id="weekViewCard" style="display:none;">
+              <div class="week-strip" id="weekStrip"></div>
+            </div>
+
+            <div id="listViewPane" style="display:none;">
+              <div class="ios-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="searchInput" placeholder="Tìm khách hàng, tên job, địa điểm, ekip..." />
+              </div>
+              <div class="job-list" id="allJobsList"></div>
+            </div>
+          </div>
+
+          <!-- Right / Bottom: Selected Day Agenda -->
+          <div id="dayAgendaPane">
+            <div class="agenda-header">
+              <div>
+                <h2 class="agenda-date-title" id="selectedDateTitle">Thứ Bảy, 5 Tháng 12</h2>
+                <div class="agenda-sub" id="selectedDateSub">0 lịch chụp/quay</div>
+              </div>
+              <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="addForSelectedDayBtn">+ Thêm ngày này</button>
+            </div>
+            <div id="dayConflictBanner"></div>
+            <div class="job-list" id="selectedDayJobs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: POST-PRODUCTION -->
+      <section id="tab-workflow" class="tab-view">
+        <div class="kpi-grid" id="workflowKpis"></div>
+
+        <div class="segmented" style="margin-bottom: 14px;" id="workflowFilterSeg">
+          <button type="button" class="segmented-btn active" data-wf="all">Tất cả</button>
+          <button type="button" class="segmented-btn" data-wf="waiting">Chờ chụp</button>
+          <button type="button" class="segmented-btn" data-wf="editing">Hậu kỳ</button>
+          <button type="button" class="segmented-btn" data-wf="delivered">Đã trả</button>
+        </div>
+
+        <div class="job-list" id="workflowJobsList"></div>
+      </section>
+
+      <!-- TAB: PENDING PAYMENT (Chờ thanh toán) -->
+      <section id="tab-pending" class="tab-view">
+        <div class="kpi-grid" id="pendingKpis"></div>
+
+        <div class="segmented" style="margin-bottom: 14px;" id="pendingFilterSeg">
+          <button type="button" class="segmented-btn active" data-pf="unpaid">Chờ thanh toán</button>
+          <button type="button" class="segmented-btn" data-pf="deposit">Đã trả 1 phần</button>
+          <button type="button" class="segmented-btn" data-pf="all">Tất cả chưa đủ</button>
+        </div>
+
+        <div class="job-list" id="pendingJobsList"></div>
+      </section>
+
+      <!-- TAB 3: FINANCE & REVENUE -->
+      <section id="tab-finance" class="tab-view">
+        <div class="cal-controls">
+          <div class="month-nav">
+            <button type="button" class="icon-btn neutral" id="finPrevBtn" aria-label="Tháng trước">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span class="month-label" id="finPeriodLabel">Tháng 12, 2026</span>
+            <button type="button" class="icon-btn neutral" id="finNextBtn" aria-label="Tháng sau">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div style="width: 170px;">
+            <div class="segmented" id="finScopeSeg">
+              <button type="button" class="segmented-btn active" data-finscope="month">Theo tháng</button>
+              <button type="button" class="segmented-btn" data-finscope="year">Cả năm</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="financeKpis"></div>
+
+        <div class="chart-box">
+          <div class="chart-header">
+            <span style="font-size:15px;font-weight:700;">Biểu đồ 6 tháng gần nhất</span>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-sq" style="background:var(--ios-blue)"></span>Tổng giá</span>
+              <span class="legend-item"><span class="legend-sq" style="background:var(--ios-green)"></span>Đã thu</span>
+              <span class="legend-item"><span class="legend-sq" style="background:var(--ios-orange)"></span>Chi phí</span>
+            </div>
+          </div>
+          <div id="revenueChartWrap" style="width:100%; overflow-x:auto;"></div>
+        </div>
+
+        <div class="section-title">
+          <span>Job đã ghi nhận doanh thu trong kỳ</span>
+          <span id="receivablesCount" style="font-size:12px;color:var(--ios-green);"></span>
+        </div>
+        <div class="job-list" id="receivablesList" style="margin-bottom:18px;"></div>
+
+        <div class="section-title">
+          <span>Chi phí phát sinh trong kỳ</span>
+          <span id="expensesTotalLabel" style="font-size:12px;color:var(--text-secondary);"></span>
+        </div>
+        <div class="ios-card" id="expensesBreakdown"></div>
+      </section>
+
+      <!-- TAB 4: EKIP, SYNC & SETTINGS -->
+      <section id="tab-settings" class="tab-view">
+        <div class="settings-section">
+          <div class="settings-label">Đồng bộ Ekip & Chế độ Ngoại tuyến (Offline-First)</div>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-title" id="connStatusTitle">Đang kiểm tra kết nối...</div>
+                <div class="settings-row-sub" id="syncDetailSub">Lưu cục bộ trên thiết bị • 0 thay đổi chờ đồng bộ</div>
+              </div>
+              <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="syncNowBtn">Đồng bộ ngay</button>
+            </div>
+            <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+              <div class="form-row-inline">
+                <div>
+                  <label class="form-label" for="syncMemberName">Tên của bạn</label>
+                  <input type="text" class="form-input" id="syncMemberName" placeholder="VD: Khang (A7IV)" />
+                </div>
+                <div>
+                  <label class="form-label" for="syncRoomCode">Mã phòng Ekip</label>
+                  <input type="text" class="form-input" id="syncRoomCode" placeholder="VD: inthecloud-2026" />
+                </div>
+              </div>
+              <div>
+                <label class="form-label" for="syncFirebaseUrl">Firebase Realtime DB URL (để đồng bộ nhiều máy khi có mạng)</label>
+                <input type="url" class="form-input" id="syncFirebaseUrl" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+                <span style="font-size:12px; color:var(--text-secondary);">Chưa có URL? App vẫn chạy 100% offline trên máy bạn.</span>
+                <button type="button" class="ios-btn ios-btn-primary ios-btn-sm" id="saveSyncConfigBtn">Lưu cấu hình</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-label">Thành viên Ekip</div>
+          <div class="settings-group">
+            <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:10px;">
+              <div style="display:flex; gap:8px;">
+                <input type="text" class="form-input" id="newCrewInput" placeholder="Thêm tên thợ chụp / quay phim..." />
+                <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="addCrewBtn" style="white-space:nowrap;">+ Thêm</button>
+              </div>
+              <div class="crew-selector" id="crewManageList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-label">Giao diện & Dữ liệu</div>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-title">Giao diện tối (Dark Mode)</div>
+                <div class="settings-row-sub">Chuyển nền đen chuẩn iOS OLED</div>
+              </div>
+              <button type="button" class="ios-switch" id="darkModeSwitch" role="switch" aria-checked="false" aria-label="Bật giao diện tối"></button>
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-title">Sao lưu & Chia sẻ file dữ liệu (JSON)</div>
+                <div class="settings-row-sub">Gửi qua Zalo/AirDrop cho ekip nhập vào máy khác</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="exportJsonBtn">Xuất</button>
+                <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="importJsonBtn">Nhập</button>
+                <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+              </div>
+            </div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-title">Dữ liệu mẫu</div>
+                <div class="settings-row-sub">Xóa hết để nhập lịch thật hoặc nạp lại dữ liệu mẫu</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="resetSampleBtn">Nạp mẫu</button>
+                <button type="button" class="ios-btn ios-btn-danger ios-btn-sm" id="clearAllBtn">Xóa hết</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-label">Cài lên Màn hình chính iPhone (PWA)</div>
+          <div class="settings-group">
+            <div class="settings-row" style="flex-direction:column; align-items:flex-start; gap:6px; font-size:13px; line-height:1.5; color:var(--text-secondary);">
+              <strong style="color:var(--text); font-size:14px;">3 bước dùng như app iOS thật (không cần Mac / App Store):</strong>
+              <div>1. Đưa file HTML này lên link HTTPS miễn phí (GitHub Pages, Netlify Drop hoặc Vercel).</div>
+              <div>2. Mở link đó bằng <strong>Safari</strong> trên iPhone, bấm nút <strong>Chia sẻ (Share)</strong> ở thanh dưới cùng.</div>
+              <div>3. Chọn <strong>Thêm vào Màn hình chính (Add to Home Screen)</strong> → mở lên sẽ chạy toàn màn hình, lưu lịch offline và tự đồng bộ ekip khi có mạng.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom iOS Tab Bar -->
+    <nav class="ios-tabbar" aria-label="Điều hướng chính">
+      <div class="tabbar-inner">
+        <button type="button" class="tab-btn active" data-tab="calendar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Lịch</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="workflow">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <span>Hậu kỳ</span>
+          <span class="tab-badge" id="workflowBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="pending">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Chờ TT</span>
+          <span class="tab-badge" id="pendingBadge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="finance">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Doanh thu</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="settings">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Ekip</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT JOB -->
+  <div class="modal-backdrop" id="jobFormModal" role="dialog" aria-modal="true" aria-labelledby="jobFormTitle">
+    <div class="ios-sheet">
+      <div class="sheet-header">
+        <button type="button" class="text-btn" style="color:var(--text-secondary);" id="cancelJobFormBtn">Hủy</button>
+        <h3 class="sheet-title" id="jobFormTitle">Thêm lịch mới</h3>
+        <button type="button" class="text-btn" id="saveJobBtn">Lưu</button>
+      </div>
+      <div class="sheet-body">
+        <div id="formConflictAlert"></div>
+        <form id="jobForm">
+          <input type="hidden" id="fId" />
+
+          <div class="form-group">
+            <div class="form-row">
+              <label class="form-label" for="fTitle">Tên lịch / Dự án *</label>
+              <input type="text" class="form-input" id="fTitle" required placeholder="VD: Kỷ yếu 12A1 - THPT Nguyễn Duy Hiệu" />
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="fCategory">Phân loại job</label>
+              <select class="form-select" id="fCategory">
+                <option value="Chụp ảnh">Chụp ảnh</option>
+                <option value="Quay phim">Quay phim</option>
+                <option value="Kỷ yếu">Kỷ yếu</option>
+                <option value="Sự kiện">Sự kiện</option>
+                <option value="Photobooth">Photobooth</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-row-inline">
+                <div>
+                  <label class="form-label" for="fDate">Ngày chụp/quay *</label>
+                  <input type="date" class="form-input" id="fDate" required />
+                </div>
+                <div>
+                  <label class="form-label" for="fDeadline">Hạn trả file</label>
+                  <input type="date" class="form-input" id="fDeadline" />
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-row-inline">
+                <div>
+                  <label class="form-label" for="fStart">Giờ bắt đầu</label>
+                  <input type="time" class="form-input" id="fStart" value="07:30" />
+                </div>
+                <div>
+                  <label class="form-label" for="fEnd">Giờ kết thúc</label>
+                  <input type="time" class="form-input" id="fEnd" value="11:30" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-row">
+              <div class="form-row-inline">
+                <div>
+                  <label class="form-label" for="fClient">Tên khách hàng</label>
+                  <input type="text" class="form-input" id="fClient" placeholder="VD: Bạn Minh Anh" />
+                </div>
+                <div>
+                  <label class="form-label" for="fPhone">SĐT / Zalo</label>
+                  <input type="tel" class="form-input" id="fPhone" placeholder="0905xxxxxx" />
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="fLocation">Địa điểm</label>
+              <input type="text" class="form-input" id="fLocation" placeholder="VD: Điện Bàn, Quảng Nam" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-row">
+              <div class="form-row-inline">
+                <div>
+                  <label class="form-label" for="fPrice">Tổng giá gói (VNĐ)</label>
+                  <input type="number" class="form-input" id="fPrice" min="0" step="50000" placeholder="0" />
+                </div>
+                <div>
+                  <label class="form-label" for="fPaymentStatus">Trạng thái thanh toán</label>
+                  <select class="form-select" id="fPaymentStatus">
+                    <option value="unpaid">Chờ thanh toán</option>
+                    <option value="deposit">Đã thanh toán một phần / Cọc</option>
+                    <option value="paid">Đã thanh toán đủ</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-row-inline">
+                <div>
+                  <label class="form-label" for="fDeposit">Số tiền đã cọc (VNĐ)</label>
+                  <input type="number" class="form-input" id="fDeposit" min="0" step="50000" placeholder="0" />
+                </div>
+                <div>
+                  <label class="form-label" for="fExpense">Chi phí phát sinh (VNĐ)</label>
+                  <input type="number" class="form-input" id="fExpense" min="0" step="50000" placeholder="Thuê máy, thợ phụ..." />
+                </div>
+              </div>
+              <div id="fFinancePreview" style="font-size:12px; color:var(--text-secondary); margin-top:4px;"></div>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="fExpenseNote">Chi tiết chi phí (nếu có)</label>
+              <input type="text" class="form-input" id="fExpenseNote" placeholder="VD: Công thợ phụ 600k, thuê đèn 200k" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-row">
+              <label class="form-label" for="fStage">Tiến độ công việc</label>
+              <select class="form-select" id="fStage">
+                <option value="waiting">Chờ chụp</option>
+                <option value="editing">Đang hậu kỳ</option>
+                <option value="delivered">Đã trả file</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Phân công Ekip</span>
+              <div class="crew-selector" id="formCrewSelector"></div>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="fLink">Link concept / Google Drive trả ảnh</label>
+              <input type="url" class="form-input" id="fLink" placeholder="https://drive.google.com/..." />
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="fNotes">Ghi chú (thiết bị, yêu cầu khách...)</label>
+              <textarea class="form-textarea" id="fNotes" placeholder="Mang thêm pin dự phòng, lens 35mm, chụp concept sân trường..."></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: JOB DETAIL -->
+  <div class="modal-backdrop" id="jobDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="ios-sheet">
+      <div class="sheet-header">
+        <button type="button" class="text-btn" style="color:var(--text-secondary);" id="closeDetailBtn">Đóng</button>
+        <h3 class="sheet-title" id="detailTitle">Chi tiết lịch</h3>
+        <button type="button" class="text-btn" id="editFromDetailBtn">Sửa</button>
+      </div>
+      <div class="sheet-body" id="jobDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CLIENT MESSAGE TEMPLATE -->
+  <div class="modal-backdrop" id="msgTemplateModal" role="dialog" aria-modal="true" aria-labelledby="msgModalTitle">
+    <div class="ios-sheet">
+      <div class="sheet-header">
+        <button type="button" class="text-btn" style="color:var(--text-secondary);" id="closeMsgModalBtn">Đóng</button>
+        <h3 class="sheet-title" id="msgModalTitle">Tin nhắn gửi khách</h3>
+        <button type="button" class="text-btn" id="copyMsgBtn">Sao chép</button>
+      </div>
+      <div class="sheet-body">
+        <div class="segmented" style="margin-bottom:12px;" id="msgTypeSeg">
+          <button type="button" class="segmented-btn active" data-msgtype="confirm">Xác nhận cọc</button>
+          <button type="button" class="segmented-btn" data-msgtype="remind">Nhắc lịch chụp</button>
+          <button type="button" class="segmented-btn" data-msgtype="deliver">Trả file &amp; Tất toán</button>
+        </div>
+        <div class="template-preview" id="msgTemplatePreview"></div>
+        <button type="button" class="ios-btn ios-btn-primary" style="width:100%;" id="copyMsgPrimaryBtn">Sao chép nội dung để gửi Zalo / Messenger</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PARTIAL PAYMENT INPUT -->
+  <div class="modal-backdrop" id="partialPayModal" role="dialog" aria-modal="true" aria-labelledby="partialPayTitle">
+    <div class="ios-sheet" style="max-width:420px;">
+      <div class="sheet-header">
+        <button type="button" class="text-btn" style="color:var(--text-secondary);" id="cancelPartialPayBtn">Hủy</button>
+        <h3 class="sheet-title" id="partialPayTitle">Thanh toán một phần</h3>
+        <button type="button" class="text-btn" id="savePartialPayBtn">Xác nhận</button>
+      </div>
+      <div class="sheet-body">
+        <div id="partialPayJobInfo" style="font-size:14px; color:var(--text-secondary); margin-bottom:12px;"></div>
+        <div class="form-group">
+          <div class="form-row">
+            <label class="form-label" for="partialPayAmount">Số tiền khách đã thanh toán (VNĐ)</label>
+            <input type="number" class="form-input" id="partialPayAmount" min="0" step="50000" placeholder="Nhập số tiền đã nhận..." />
+          </div>
+          <div class="form-row">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" id="partialQuickBtns">
+              <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" data-pct="0.3">30% cọc</button>
+              <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" data-pct="0.5">50% gói</button>
+              <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" data-pct="0.7">70% gói</button>
+            </div>
+            <div id="partialPayPreview" style="font-size:12px; color:var(--text-secondary); margin-top:4px;"></div>
+          </div>
+        </div>
+        <button type="button" class="ios-btn ios-btn-blue" style="width:100%;" id="confirmPartialPayPrimaryBtn">Lưu &amp; chuyển sang Doanh thu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CONFIRMATION DIALOG (In-page replacement for window.confirm) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="ios-sheet" style="max-width:360px;">
+      <div class="sheet-body" style="text-align:center; padding-top:20px;">
+        <h3 id="confirmTitle" style="margin:0 0 8px; font-size:17px;">Xác nhận</h3>
+        <p id="confirmMessage" style="margin:0 0 18px; font-size:14px; color:var(--text-secondary); line-height:1.45;"></p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button type="button" class="ios-btn ios-btn-secondary" id="confirmCancelBtn">Hủy</button>
+          <button type="button" class="ios-btn ios-btn-primary" id="confirmOkBtn">Đồng ý</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'shootcal_ios_pwa_v1';
+
+      const CATEGORY_COLORS = {
+        'Chụp ảnh': '#007AFF',
+        'Quay phim': '#AF52DE',
+        'Kỷ yếu': '#FF2D55',
+        'Sự kiện': '#FF9500',
+        'Photobooth': '#5AC8FA',
+        'Khác': '#8E8E93'
+      };
+
+      const PAY_LABELS = {
+        unpaid: 'Chờ thanh toán',
+        deposit: 'Thanh toán 1 phần',
+        paid: 'Đã thanh toán'
+      };
+
+      const STAGE_LABELS = {
+        waiting: 'Chờ chụp',
+        editing: 'Đang hậu kỳ',
+        delivered: 'Đã trả file'
+      };
+
+      const WEEKDAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+      function toDateStr(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function parseDateStr(str) {
+        const parts = (str || '').split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function addDays(dateStr, delta) {
+        const d = parseDateStr(dateStr);
+        d.setDate(d.getDate() + delta);
+        return toDateStr(d);
+      }
+
+      function formatVND(amount) {
+        const num = Number(amount) || 0;
+        return num.toLocaleString('vi-VN') + 'đ';
+      }
+
+      function formatShortVND(amount) {
+        const num = Number(amount) || 0;
+        if (Math.abs(num) >= 1000000) {
+          const m = num / 1000000;
+          return (Number.isInteger(m) ? m : m.toFixed(1).replace('.', ',')) + 'tr';
+        }
+        if (Math.abs(num) >= 1000) return Math.round(num / 1000) + 'k';
+        return String(num);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizePhone(phone) {
+        return String(phone || '').replace(/[^\d+]/g, '');
+      }
+
+      function timeToMins(t) {
+        if (!t || !t.includes(':')) return 0;
+        const [h, m] = t.split(':').map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+
+      function jobsOverlap(a, b) {
+        if (!a || !b || a.id === b.id || a.date !== b.date) return false;
+        const aStart = timeToMins(a.startTime);
+        const aEnd = Math.max(aStart + 30, timeToMins(a.endTime));
+        const bStart = timeToMins(b.startTime);
+        const bEnd = Math.max(bStart + 30, timeToMins(b.endTime));
+        return aStart < bEnd && bStart < aEnd;
+      }
+
+      function getCollectedAmount(job) {
+        const price = Number(job.price) || 0;
+        if (job.paymentStatus === 'paid') return price;
+        if (job.paymentStatus === 'deposit') return Math.min(price, Number(job.deposit) || 0);
+        return 0;
+      }
+
+      function getRemainingAmount(job) {
+        const price = Number(job.price) || 0;
+        return Math.max(0, price - getCollectedAmount(job));
+      }
+
+      function buildSampleJobs() {
+        const today = toDateStr(new Date());
+        const nowIso = new Date().toISOString();
+        return [
+          {
+            id: 'job_' + Date.now() + '_1',
+            title: 'Kỷ yếu 12A1 — THPT Nguyễn Duy Hiệu',
+            category: 'Kỷ yếu',
+            date: today,
+            startTime: '07:00',
+            endTime: '11:30',
+            client: 'Lớp trưởng Minh Anh',
+            phone: '0905123456',
+            location: 'THPT Nguyễn Duy Hiệu, Điện Bàn',
+            price: 6500000,
+            deposit: 2000000,
+            paymentStatus: 'deposit',
+            expense: 1200000,
+            expenseNote: 'Công thợ phụ (800k) + xăng xe & nước (400k)',
+            stage: 'waiting',
+            deadline: addDays(today, 5),
+            crew: ['Thợ chính', 'Thợ phụ', 'Quay Highlight'],
+            link: 'https://drive.google.com',
+            notes: 'Chụp concept thanh xuân sân trường + quay highlight TikTok 60s. Mang Sony A7IV + 35mm + gimbal.',
+            updatedAt: nowIso
+          },
+          {
+            id: 'job_' + Date.now() + '_2',
+            title: 'Photobooth Khai trương Coffee House',
+            category: 'Photobooth',
+            date: today,
+            startTime: '10:30',
+            endTime: '15:00',
+            client: 'Anh Tuấn (Chủ quán)',
+            phone: '0935777888',
+            location: 'Vĩnh Điện, Điện Bàn',
+            price: 3800000,
+            deposit: 1000000,
+            paymentStatus: 'deposit',
+            expense: 550000,
+            expenseNote: 'Giấy in ảnh nhiệt + 2 đèn LED',
+            stage: 'waiting',
+            deadline: addDays(today, 1),
+            crew: ['Vận hành Photobooth'],
+            link: '',
+            notes: 'Set up máy trước 45 phút, test kết nối máy in và khung ảnh logo quán.',
+            updatedAt: nowIso
+          },
+          {
+            id: 'job_' + Date.now() + '_3',
+            title: 'Quay Recap Sự kiện Hội thảo Doanh nghiệp',
+            category: 'Quay phim',
+            date: addDays(today, -3),
+            startTime: '08:00',
+            endTime: '12:00',
+            client: 'Chị Thảo — VietEvent',
+            phone: '0914222333',
+            location: 'Trung tâm Hội nghị Đà Nẵng',
+            price: 5500000,
+            deposit: 2500000,
+            paymentStatus: 'deposit',
+            expense: 700000,
+            expenseNote: 'Thuê mic không dây + di chuyển',
+            stage: 'editing',
+            deadline: addDays(today, 1),
+            crew: ['Thợ chính', 'Quay Highlight'],
+            link: 'https://drive.google.com',
+            notes: 'Dựng 1 video recap 2 phút + 3 clip dọc Reels. Khách cần gấp trước trưa mai.',
+            updatedAt: nowIso
+          },
+          {
+            id: 'job_' + Date.now() + '_4',
+            title: 'Chụp phóng sự tiệc đính hôn Gia Huy & Ngọc Hân',
+            category: 'Sự kiện',
+            date: addDays(today, 3),
+            startTime: '08:30',
+            endTime: '13:30',
+            client: 'Chú rể Gia Huy',
+            phone: '0988456789',
+            location: 'Hội An, Quảng Nam',
+            price: 4500000,
+            deposit: 0,
+            paymentStatus: 'unpaid',
+            expense: 600000,
+            expenseNote: 'Thợ phụ hỗ trợ đèn flash',
+            stage: 'waiting',
+            deadline: addDays(today, 10),
+            crew: ['Thợ chính', 'Thợ phụ'],
+            link: '',
+            notes: 'Chưa nhận cọc — nhắc khách chuyển cọc 30% trước ngày chụp 2 ngày.',
+            updatedAt: nowIso
+          },
+          {
+            id: 'job_' + Date.now() + '_5',
+            title: 'Bộ ảnh Lookbook Thời trang Thu Đông',
+            category: 'Chụp ảnh',
+            date: addDays(today, -12),
+            startTime: '13:30',
+            endTime: '17:30',
+            client: 'May Boutique',
+            phone: '0977111222',
+            location: 'Studio Hải Châu, Đà Nẵng',
+            price: 4200000,
+            deposit: 4200000,
+            paymentStatus: 'paid',
+            expense: 800000,
+            expenseNote: 'Thuê studio 4 tiếng',
+            stage: 'delivered',
+            deadline: addDays(today, -6),
+            crew: ['Thợ chính'],
+            link: 'https://drive.google.com',
+            notes: 'Đã trả đủ 45 ảnh retouch + toàn bộ file gốc JPG.',
+            updatedAt: nowIso
+          },
+          {
+            id: 'job_' + Date.now() + '_6',
+            title: 'Quay TVC giới thiệu Homestay Phố Cổ',
+            category: 'Quay phim',
+            date: addDays(today, -38),
+            startTime: '06:30',
+            endTime: '16:00',
+            client: 'Chị Lan — An Nhiên Villa',
+            phone: '0905888999',
+            location: 'Cẩm Châu, Hội An',
+            price: 7800000,
+            deposit: 7800000,
+            paymentStatus: 'paid',
+            expense: 1500000,
+            expenseNote: 'Thuê slider + công phụ quay',
+            stage: 'delivered',
+            deadline: addDays(today, -28),
+            crew: ['Thợ chính', 'Quay Highlight'],
+            link: 'https://drive.google.com',
+            notes: 'Đã tất toán đầy đủ.',
+            updatedAt: nowIso
+          }
+        ];
+      }
+
+      // App State
+      const todayDate = new Date();
+      let state = {
+        jobs: [],
+        crewList: ['Thợ chính', 'Thợ phụ', 'Quay Highlight', 'Vận hành Photobooth'],
+        darkMode: false,
+        syncConfig: {
+          memberName: 'Thợ chính',
+          roomCode: '',
+          firebaseUrl: ''
+        },
+        pendingChanges: 0,
+        lastSyncedAt: null,
+        // UI ephemeral state
+        activeTab: 'calendar',
+        calMode: 'month',
+        payFilter: 'all',
+        workflowFilter: 'all',
+        pendingFilter: 'unpaid',
+        partialPayJobId: null,
+        searchQuery: '',
+        viewYear: todayDate.getFullYear(),
+        viewMonth: todayDate.getMonth(),
+        selectedDate: toDateStr(todayDate),
+        finYear: todayDate.getFullYear(),
+        finMonth: todayDate.getMonth(),
+        finScope: 'month',
+        detailJobId: null,
+        msgJobId: null,
+        msgType: 'confirm'
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const saved = JSON.parse(raw);
+            if (Array.isArray(saved.jobs)) state.jobs = saved.jobs;
+            if (Array.isArray(saved.crewList) && saved.crewList.length) state.crewList = saved.crewList;
+            if (typeof saved.darkMode === 'boolean') state.darkMode = saved.darkMode;
+            if (saved.syncConfig) state.syncConfig = Object.assign(state.syncConfig, saved.syncConfig);
+            if (typeof saved.pendingChanges === 'number') state.pendingChanges = saved.pendingChanges;
+            if (saved.lastSyncedAt) state.lastSyncedAt = saved.lastSyncedAt;
+          } else {
+            state.jobs = buildSampleJobs();
+            persistState(false);
+          }
+        } catch (e) {
+          state.jobs = buildSampleJobs();
+        }
+      }
+
+      function persistState(markPending) {
+        if (markPending) state.pendingChanges += 1;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            jobs: state.jobs,
+            crewList: state.crewList,
+            darkMode: state.darkMode,
+            syncConfig: state.syncConfig,
+            pendingChanges: state.pendingChanges,
+            lastSyncedAt: state.lastSyncedAt
+          }));
+        } catch (e) {
+          // Storage quota or restricted iframe fallback
+        }
+        updateSyncIndicator();
+        if (markPending && navigator.onLine && isCloudConfigured()) {
+          syncWithCloud(true);
+        }
+      }
+
+      function isCloudConfigured() {
+        return Boolean(
+          state.syncConfig.firebaseUrl &&
+          state.syncConfig.firebaseUrl.trim().startsWith('https://') &&
+          state.syncConfig.roomCode &&
+          state.syncConfig.roomCode.trim()
+        );
+      }
+
+      // Toast
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // In-page Confirm Modal
+      let confirmCallback = null;
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+        confirmCallback = null;
+      }
+
+      // Theme
+      function applyTheme() {
+        document.body.classList.toggle('dark', state.darkMode);
+        document.getElementById('themeColorMeta').setAttribute('content', state.darkMode ? '#000000' : '#F2F2F7');
+        const sw = document.getElementById('darkModeSwitch');
+        sw.classList.toggle('on', state.darkMode);
+        sw.setAttribute('aria-checked', String(state.darkMode));
+      }
+
+      // Sync Status & Cloud Sync Engine (Firebase Realtime Database REST)
+      function updateSyncIndicator() {
+        const dot = document.getElementById('syncDot');
+        const text = document.getElementById('syncPillText');
+        const connTitle = document.getElementById('connStatusTitle');
+        const detailSub = document.getElementById('syncDetailSub');
+        const online = navigator.onLine;
+        const configured = isCloudConfigured();
+
+        dot.className = 'sync-dot';
+        if (!online) {
+          dot.classList.add('offline');
+          text.textContent = state.pendingChanges > 0 ? 'Offline (' + state.pendingChanges + ')' : 'Ngoại tuyến';
+          connTitle.textContent = 'Đang ngoại tuyến (Offline)';
+          detailSub.textContent = 'Mọi thay đổi được lưu trên máy • ' + state.pendingChanges + ' mục chờ đồng bộ khi có mạng';
+        } else if (!configured) {
+          dot.classList.add('pending');
+          text.textContent = 'Lưu trên máy';
+          connTitle.textContent = 'Đang trực tuyến (Chế độ cá nhân)';
+          detailSub.textContent = 'Nhập Firebase URL & Mã phòng bên dưới để tự đồng bộ cho cả ekip';
+        } else if (state.pendingChanges > 0) {
+          dot.classList.add('pending');
+          text.textContent = 'Chờ đồng bộ (' + state.pendingChanges + ')';
+          connTitle.textContent = 'Sẵn sàng đồng bộ Ekip';
+          detailSub.textContent = state.pendingChanges + ' thay đổi chưa đẩy lên phòng "' + state.syncConfig.roomCode + '"';
+        } else {
+          text.textContent = 'Đã đồng bộ';
+          connTitle.textContent = 'Đã đồng bộ Ekip (' + state.syncConfig.roomCode + ')';
+          const last = state.lastSyncedAt ? new Date(state.lastSyncedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'vừa xong';
+          detailSub.textContent = 'Cập nhật gần nhất lúc ' + last;
+        }
+      }
+
+      async function syncWithCloud(silent) {
+        if (!navigator.onLine) {
+          if (!silent) showToast('Đang ngoại tuyến — dữ liệu vẫn an toàn trên máy');
+          updateSyncIndicator();
+          return;
+        }
+        if (!isCloudConfigured()) {
+          if (!silent) showToast('Hãy nhập Firebase URL và Mã phòng Ekip để đồng bộ');
+          return;
+        }
+
+        const baseUrl = state.syncConfig.firebaseUrl.trim().replace(/\/+$/, '');
+        const room = encodeURIComponent(state.syncConfig.roomCode.trim().replace(/[^a-zA-Z0-9_-]/g, '_'));
+        const endpoint = baseUrl + '/shootcal_rooms/' + room + '.json';
+
+        try {
+          if (!silent) showToast('Đang đồng bộ với ekip...');
+          const getRes = await fetch(endpoint, { method: 'GET' });
+          let remoteData = null;
+          if (getRes.ok) {
+            remoteData = await getRes.json();
+          }
+
+          // Merge jobs by id + latest updatedAt timestamp
+          const mergedMap = new Map();
+          if (remoteData && Array.isArray(remoteData.jobs)) {
+            remoteData.jobs.forEach(j => mergedMap.set(j.id, j));
+          }
+          state.jobs.forEach(localJob => {
+            const remoteJob = mergedMap.get(localJob.id);
+            if (!remoteJob || (localJob.updatedAt || '') >= (remoteJob.updatedAt || '')) {
+              mergedMap.set(localJob.id, localJob);
+            }
+          });
+
+          const mergedJobs = Array.from(mergedMap.values());
+          const mergedCrew = Array.from(new Set([
+            ...state.crewList,
+            ...(remoteData && Array.isArray(remoteData.crewList) ? remoteData.crewList : [])
+          ]));
+
+          const putRes = await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              jobs: mergedJobs,
+              crewList: mergedCrew,
+              updatedBy: state.syncConfig.memberName || 'Thành viên',
+              updatedAt: new Date().toISOString()
+            })
+          });
+
+          if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+
+          state.jobs = mergedJobs;
+          state.crewList = mergedCrew;
+          state.pendingChanges = 0;
+          state.lastSyncedAt = new Date().toISOString();
+          persistState(false);
+          renderAll();
+          if (!silent) showToast('Đồng bộ Ekip thành công!');
+        } catch (err) {
+          document.getElementById('syncDot').className = 'sync-dot error';
+          if (!silent) showToast('Không thể kết nối Firebase — kiểm tra lại URL & quyền ghi');
+        }
+      }
+
+      // Filtering helper
+      function getFilteredJobs() {
+        return state.jobs.filter(job => {
+          if (state.payFilter !== 'all' && job.paymentStatus !== state.payFilter) return false;
+          if (state.calMode === 'list' && state.searchQuery.trim()) {
+            const q = state.searchQuery.trim().toLowerCase();
+            const hay = [
+              job.title, job.client, job.location, job.category, job.phone, job.notes,
+              ...(job.crew || [])
+            ].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function getConflictsForDate(dateStr) {
+        const dayJobs = state.jobs.filter(j => j.date === dateStr);
+        const conflictIds = new Set();
+        const pairs = [];
+        for (let i = 0; i < dayJobs.length; i++) {
+          for (let j = i + 1; j < dayJobs.length; j++) {
+            if (jobsOverlap(dayJobs[i], dayJobs[j])) {
+              conflictIds.add(dayJobs[i].id);
+              conflictIds.add(dayJobs[j].id);
+              pairs.push([dayJobs[i], dayJobs[j]]);
+            }
+          }
+        }
+        return { conflictIds, pairs };
+      }
+
+      // Render Calendar Month View
+      function renderCalendar() {
+        const monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+        document.getElementById('monthYearLabel').textContent = monthNames[state.viewMonth] + ', ' + state.viewYear;
+
+        const monthCard = document.getElementById('monthViewCard');
+        const weekCard = document.getElementById('weekViewCard');
+        const listPane = document.getElementById('listViewPane');
+        const agendaPane = document.getElementById('dayAgendaPane');
+
+        monthCard.style.display = state.calMode === 'month' ? 'block' : 'none';
+        weekCard.style.display = state.calMode === 'week' ? 'block' : 'none';
+        listPane.style.display = state.calMode === 'list' ? 'block' : 'none';
+        agendaPane.style.display = state.calMode === 'list' ? 'none' : 'block';
+
+        const filteredJobs = getFilteredJobs();
+        const jobsByDate = {};
+        filteredJobs.forEach(j => {
+          if (!jobsByDate[j.date]) jobsByDate[j.date] = [];
+          jobsByDate[j.date].push(j);
+        });
+
+        const todayStr = toDateStr(new Date());
+
+        if (state.calMode === 'month') {
+          const grid = document.getElementById('daysGrid');
+          grid.innerHTML = '';
+
+          const firstDay = new Date(state.viewYear, state.viewMonth, 1);
+          let startOffset = firstDay.getDay() - 1; // Monday = 0
+          if (startOffset < 0) startOffset = 6;
+
+          const startDate = new Date(state.viewYear, state.viewMonth, 1 - startOffset);
+
+          for (let i = 0; i < 42; i++) {
+            const d = new Date(startDate);
+            d.setDate(startDate.getDate() + i);
+            const dStr = toDateStr(d);
+            const isOther = d.getMonth() !== state.viewMonth;
+            const dayJobs = jobsByDate[dStr] || [];
+            const { conflictIds } = getConflictsForDate(dStr);
+
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'day-cell' +
+              (isOther ? ' other-month' : '') +
+              (dStr === todayStr ? ' today' : '') +
+              (dStr === state.selectedDate ? ' selected' : '');
+            cell.dataset.date = dStr;
+
+            let dotsHtml = '';
+            dayJobs.slice(0, 3).forEach(j => {
+              const dotColor = j.paymentStatus === 'paid' ? 'var(--ios-green)' :
+                               j.paymentStatus === 'deposit' ? 'var(--ios-blue)' : 'var(--ios-orange)';
+              dotsHtml += '<span class="event-dot" style="background:' + dotColor + '"></span>';
+            });
+
+            cell.innerHTML =
+              (conflictIds.size > 0 ? '<span class="conflict-badge-dot" title="Có lịch trùng giờ">!</span>' : '') +
+              '<span class="day-num">' + d.getDate() + '</span>' +
+              '<div class="day-dots">' + dotsHtml + '</div>';
+
+            cell.addEventListener('click', () => {
+              state.selectedDate = dStr;
+              if (d.getMonth() !== state.viewMonth || d.getFullYear() !== state.viewYear) {
+                state.viewMonth = d.getMonth();
+                state.viewYear = d.getFullYear();
+              }
+              renderCalendar();
+            });
+            grid.appendChild(cell);
+          }
+        } else if (state.calMode === 'week') {
+          const strip = document.getElementById('weekStrip');
+          strip.innerHTML = '';
+          const sel = parseDateStr(state.selectedDate);
+          let dow = sel.getDay() - 1;
+          if (dow < 0) dow = 6;
+          const monday = new Date(sel);
+          monday.setDate(sel.getDate() - dow);
+
+          const shortDow = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+          for (let i = 0; i < 7; i++) {
+            const d = new Date(monday);
+            d.setDate(monday.getDate() + i);
+            const dStr = toDateStr(d);
+            const dayJobs = jobsByDate[dStr] || [];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'week-day-btn' + (dStr === state.selectedDate ? ' selected' : '');
+            btn.innerHTML =
+              '<span class="week-dow">' + shortDow[i] + '</span>' +
+              '<span class="week-num">' + d.getDate() + '</span>' +
+              '<div class="day-dots">' +
+                dayJobs.slice(0, 3).map(j => {
+                  const c = dStr === state.selectedDate ? '#FFFFFF' :
+                    (j.paymentStatus === 'paid' ? 'var(--ios-green)' : j.paymentStatus === 'deposit' ? 'var(--ios-blue)' : 'var(--ios-orange)');
+                  return '<span class="event-dot" style="background:' + c + '"></span>';
+                }).join('') +
+              '</div>';
+            btn.addEventListener('click', () => {
+              state.selectedDate = dStr;
+              state.viewMonth = d.getMonth();
+              state.viewYear = d.getFullYear();
+              renderCalendar();
+            });
+            strip.appendChild(btn);
+          }
+        } else {
+          // List view
+          const listWrap = document.getElementById('allJobsList');
+          const sorted = [...filteredJobs].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+          if (!sorted.length) {
+            listWrap.innerHTML = '<div class="empty-state"><p>Không tìm thấy lịch quay chụp nào khớp bộ lọc.</p></div>';
+          } else {
+            listWrap.innerHTML = '';
+            sorted.forEach(job => {
+              const { conflictIds } = getConflictsForDate(job.date);
+              listWrap.appendChild(createJobCard(job, true, conflictIds.has(job.id)));
+            });
+          }
+        }
+
+        // Render Selected Day Agenda
+        if (state.calMode !== 'list') {
+          const selDate = parseDateStr(state.selectedDate);
+          const dowLabel = WEEKDAYS_VI[selDate.getDay()];
+          document.getElementById('selectedDateTitle').textContent =
+            dowLabel + ', ' + selDate.getDate() + ' Tháng ' + (selDate.getMonth() + 1);
+
+          const dayJobs = (jobsByDate[state.selectedDate] || [])
+            .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+          const dayTotal = dayJobs.reduce((sum, j) => sum + (Number(j.price) || 0), 0);
+          document.getElementById('selectedDateSub').textContent =
+            dayJobs.length + ' lịch' + (dayTotal > 0 ? ' • Tổng gói ' + formatVND(dayTotal) : '');
+
+          const { conflictIds, pairs } = getConflictsForDate(state.selectedDate);
+          const conflictWrap = document.getElementById('dayConflictBanner');
+          if (pairs.length > 0) {
+            conflictWrap.innerHTML =
+              '<div class="conflict-banner">' +
+              '<span>⚠️</span>' +
+              '<div><strong>Cảnh báo trùng lịch:</strong> ' +
+              pairs.map(p => '"' + escapeHtml(p[0].title) + '" (' + p[0].startTime + '–' + p[0].endTime + ') trùng giờ với "' + escapeHtml(p[1].title) + '" (' + p[1].startTime + '–' + p[1].endTime + ')').join('; ') +
+              '. Nhớ chia ekip phù hợp!</div></div>';
+          } else {
+            conflictWrap.innerHTML = '';
+          }
+
+          const container = document.getElementById('selectedDayJobs');
+          if (!dayJobs.length) {
+            container.innerHTML =
+              '<div class="ios-card empty-state">' +
+              '<div style="font-size:28px;">📷</div>' +
+              '<p>Ngày này chưa có lịch quay chụp nào.</p>' +
+              '<button type="button" class="ios-btn ios-btn-primary ios-btn-sm" id="emptyAddBtn">+ Thêm lịch ngay</button>' +
+              '</div>';
+            const btn = document.getElementById('emptyAddBtn');
+            if (btn) btn.addEventListener('click', () => openJobForm(null, state.selectedDate));
+          } else {
+            container.innerHTML = '';
+            dayJobs.forEach(job => {
+              container.appendChild(createJobCard(job, false, conflictIds.has(job.id)));
+            });
+          }
+        }
+      }
+
+      function createJobCard(job, showDate, isConflict) {
+        const card = document.createElement('div');
+        card.className = 'job-card' + (isConflict ? ' has-conflict' : '');
+        const accent = CATEGORY_COLORS[job.category] || '#007AFF';
+        const payClass = job.paymentStatus === 'paid' ? 'pill-paid' :
+                         job.paymentStatus === 'deposit' ? 'pill-deposit' : 'pill-unpaid';
+        const remaining = getRemainingAmount(job);
+        const collected = getCollectedAmount(job);
+
+        const datePrefix = showDate
+          ? parseDateStr(job.date).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) + ' • '
+          : '';
+
+        const crewText = (job.crew && job.crew.length) ? job.crew.join(', ') : 'Chưa phân công';
+
+        card.innerHTML =
+          '<div class="job-accent-bar" style="background:' + accent + '"></div>' +
+          '<div class="job-body">' +
+            '<div class="job-top-row">' +
+              '<h3 class="job-title">' + escapeHtml(job.title) + '</h3>' +
+              '<span class="job-time">' + datePrefix + escapeHtml(job.startTime || '') + ' – ' + escapeHtml(job.endTime || '') + '</span>' +
+            '</div>' +
+            '<div class="job-meta">' +
+              (job.client ? '<span>👤 ' + escapeHtml(job.client) + '</span>' : '') +
+              (job.location ? '<span>📍 ' + escapeHtml(job.location) + '</span>' : '') +
+              '<span>🎬 ' + escapeHtml(crewText) + '</span>' +
+            '</div>' +
+            '<div class="job-badges">' +
+              '<span class="pill pill-cat">' + escapeHtml(job.category) + '</span>' +
+              '<span class="pill ' + payClass + '">' + PAY_LABELS[job.paymentStatus] + '</span>' +
+              '<span class="pill pill-stage">' + STAGE_LABELS[job.stage] + '</span>' +
+              (isConflict ? '<span class="pill pill-overdue">Trùng giờ</span>' : '') +
+            '</div>' +
+            '<div class="job-finance-row">' +
+              '<span>Tổng: <strong class="price-strong">' + formatVND(job.price) + '</strong></span>' +
+              (remaining > 0
+                ? '<span class="owe-text">Đã thu ' + formatShortVND(collected) + ' • Còn ' + formatVND(remaining) + '</span>'
+                : '<span class="paid-text">✓ Đã thu đủ</span>') +
+            '</div>' +
+          '</div>';
+
+        card.addEventListener('click', () => openJobDetail(job.id));
+        return card;
+      }
+
+      // Render Tab 2: Post-Production Workflow
+      function renderWorkflow() {
+        const todayStr = toDateStr(new Date());
+        const waitingCount = state.jobs.filter(j => j.stage === 'waiting').length;
+        const editingCount = state.jobs.filter(j => j.stage === 'editing').length;
+        const deliveredCount = state.jobs.filter(j => j.stage === 'delivered').length;
+        const overdueCount = state.jobs.filter(j => j.stage !== 'delivered' && j.deadline && j.deadline < todayStr).length;
+
+        const badge = document.getElementById('workflowBadge');
+        if (editingCount + overdueCount > 0) {
+          badge.textContent = String(editingCount);
+          badge.style.display = editingCount > 0 ? 'inline-flex' : 'none';
+        } else {
+          badge.style.display = 'none';
+        }
+
+        document.getElementById('workflowKpis').innerHTML =
+          '<div class="kpi-card"><div class="kpi-label">Chờ chụp</div><div class="kpi-val" style="color:var(--ios-blue)">' + waitingCount + '</div><div class="kpi-sub">Lịch sắp tới</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Đang hậu kỳ</div><div class="kpi-val" style="color:var(--ios-purple)">' + editingCount + '</div><div class="kpi-sub">Cần chỉnh &amp; dựng</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Quá hạn trả file</div><div class="kpi-val" style="color:' + (overdueCount > 0 ? 'var(--ios-red)' : 'var(--ios-green)') + '">' + overdueCount + '</div><div class="kpi-sub">Ưu tiên xử lý</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Đã trả file</div><div class="kpi-val" style="color:var(--ios-green)">' + deliveredCount + '</div><div class="kpi-sub">Hoàn tất</div></div>';
+
+        const list = state.jobs
+          .filter(j => state.workflowFilter === 'all' || j.stage === state.workflowFilter)
+          .sort((a, b) => {
+            if (a.stage === 'delivered' && b.stage !== 'delivered') return 1;
+            if (a.stage !== 'delivered' && b.stage === 'delivered') return -1;
+            return (a.deadline || a.date).localeCompare(b.deadline || b.date);
+          });
+
+        const wrap = document.getElementById('workflowJobsList');
+        if (!list.length) {
+          wrap.innerHTML = '<div class="ios-card empty-state"><p>Không có dự án nào trong mục này.</p></div>';
+          return;
+        }
+
+        wrap.innerHTML = '';
+        list.forEach(job => {
+          const card = document.createElement('div');
+          card.className = 'job-card';
+          const accent = job.stage === 'delivered' ? 'var(--ios-green)' :
+                         job.stage === 'editing' ? 'var(--ios-purple)' : 'var(--ios-blue)';
+
+          let deadlineBadge = '';
+          if (job.deadline && job.stage !== 'delivered') {
+            const diffDays = Math.round((parseDateStr(job.deadline) - parseDateStr(todayStr)) / 86400000);
+            if (diffDays < 0) {
+              deadlineBadge = '<span class="pill pill-overdue">Quá hạn ' + Math.abs(diffDays) + ' ngày</span>';
+            } else if (diffDays === 0) {
+              deadlineBadge = '<span class="pill pill-unpaid">Hạn trả hôm nay</span>';
+            } else {
+              deadlineBadge = '<span class="pill pill-deposit">Còn ' + diffDays + ' ngày (' + parseDateStr(job.deadline).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) + ')</span>';
+            }
+          } else if (job.stage === 'delivered') {
+            deadlineBadge = '<span class="pill pill-paid">✓ Đã bàn giao</span>';
+          }
+
+          const nextStage = job.stage === 'waiting' ? 'editing' : job.stage === 'editing' ? 'delivered' : null;
+          const nextLabel = job.stage === 'waiting' ? 'Bắt đầu hậu kỳ →' : job.stage === 'editing' ? 'Đánh dấu đã trả file ✓' : '';
+
+          card.innerHTML =
+            '<div class="job-accent-bar" style="background:' + accent + '"></div>' +
+            '<div class="job-body">' +
+              '<div class="job-top-row">' +
+                '<h3 class="job-title">' + escapeHtml(job.title) + '</h3>' +
+                '<span class="job-time">Chụp ' + parseDateStr(job.date).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) + '</span>' +
+              '</div>' +
+              '<div class="job-meta">' +
+                (job.client ? '<span>👤 ' + escapeHtml(job.client) + '</span>' : '') +
+                '<span>' + STAGE_LABELS[job.stage] + '</span>' +
+              '</div>' +
+              '<div class="job-badges">' + deadlineBadge +
+                (job.link ? '<span class="pill pill-cat">🔗 Có link Drive</span>' : '') +
+              '</div>' +
+              (nextStage
+                ? '<div style="margin-top:10px; display:flex; gap:8px;">' +
+                    '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm advance-stage-btn">' + nextLabel + '</button>' +
+                  '</div>'
+                : '') +
+            '</div>';
+
+          card.addEventListener('click', () => openJobDetail(job.id));
+          const advBtn = card.querySelector('.advance-stage-btn');
+          if (advBtn) {
+            advBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              job.stage = nextStage;
+              job.updatedAt = new Date().toISOString();
+              persistState(true);
+              renderAll();
+              showToast('Đã chuyển sang: ' + STAGE_LABELS[nextStage]);
+            });
+          }
+          wrap.appendChild(card);
+        });
+      }
+
+      function isRecordedInRevenue(job) {
+        return job.paymentStatus === 'paid' || (job.paymentStatus === 'deposit' && getCollectedAmount(job) > 0);
+      }
+
+      // Render Tab: Pending Payment (Chờ thanh toán)
+      function renderPending() {
+        const unpaidJobs = state.jobs.filter(j => j.paymentStatus === 'unpaid');
+        const partialJobs = state.jobs.filter(j => j.paymentStatus === 'deposit' && getRemainingAmount(j) > 0);
+        const unpaidSum = unpaidJobs.reduce((s, j) => s + (Number(j.price) || 0), 0);
+        const partialRemSum = partialJobs.reduce((s, j) => s + getRemainingAmount(j), 0);
+
+        const badge = document.getElementById('pendingBadge');
+        if (unpaidJobs.length > 0) {
+          badge.textContent = String(unpaidJobs.length);
+          badge.style.display = 'inline-flex';
+        } else {
+          badge.style.display = 'none';
+        }
+
+        document.getElementById('pendingKpis').innerHTML =
+          '<div class="kpi-card"><div class="kpi-label">Chờ thanh toán</div><div class="kpi-val" style="color:var(--ios-orange)">' + unpaidJobs.length + ' job</div><div class="kpi-sub">Chưa vào doanh thu</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Tổng chờ thanh toán</div><div class="kpi-val" style="color:var(--ios-orange)">' + formatVND(unpaidSum) + '</div><div class="kpi-sub">Cần xác nhận thu</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Đã trả một phần</div><div class="kpi-val" style="color:var(--ios-blue)">' + partialJobs.length + ' job</div><div class="kpi-sub">Đã tính vào doanh thu</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Còn thiếu (trả 1 phần)</div><div class="kpi-val">' + formatVND(partialRemSum) + '</div><div class="kpi-sub">Chờ tất toán nốt</div></div>';
+
+        let list = [];
+        if (state.pendingFilter === 'unpaid') list = unpaidJobs;
+        else if (state.pendingFilter === 'deposit') list = partialJobs;
+        else list = [...unpaidJobs, ...partialJobs];
+        list = [...list].sort((a, b) => a.date.localeCompare(b.date));
+
+        const wrap = document.getElementById('pendingJobsList');
+        if (!list.length) {
+          wrap.innerHTML = '<div class="ios-card empty-state"><div style="font-size:28px;">✅</div><p>Không có job nào đang chờ thanh toán trong mục này.</p></div>';
+          return;
+        }
+
+        wrap.innerHTML = '';
+        list.forEach(job => {
+          const isUnpaid = job.paymentStatus === 'unpaid';
+          const collected = getCollectedAmount(job);
+          const rem = getRemainingAmount(job);
+          const card = document.createElement('div');
+          card.className = 'job-card';
+          card.innerHTML =
+            '<div class="job-accent-bar" style="background:' + (isUnpaid ? 'var(--ios-orange)' : 'var(--ios-blue)') + '"></div>' +
+            '<div class="job-body">' +
+              '<div class="job-top-row">' +
+                '<h3 class="job-title">' + escapeHtml(job.title) + '</h3>' +
+                '<span class="owe-text">' + formatVND(rem) + '</span>' +
+              '</div>' +
+              '<div class="job-meta">' +
+                (job.client ? '<span>👤 ' + escapeHtml(job.client) + '</span>' : '') +
+                '<span>📅 ' + parseDateStr(job.date).toLocaleDateString('vi-VN') + '</span>' +
+                '<span>Tổng gói: ' + formatVND(job.price) + (collected > 0 ? ' (Đã trả ' + formatShortVND(collected) + ')' : '') + '</span>' +
+              '</div>' +
+              '<div class="job-badges">' +
+                '<span class="pill ' + (isUnpaid ? 'pill-unpaid' : 'pill-deposit') + '">' + PAY_LABELS[job.paymentStatus] + '</span>' +
+                '<span class="pill pill-stage">' + STAGE_LABELS[job.stage] + '</span>' +
+              '</div>' +
+              '<div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">' +
+                '<button type="button" class="ios-btn ios-btn-green ios-btn-sm btn-pay-full">✓ Đã thanh toán</button>' +
+                '<button type="button" class="ios-btn ios-btn-blue ios-btn-sm btn-pay-part">Thanh toán 1 phần</button>' +
+                '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm btn-pay-msg">💬 Nhắn khách</button>' +
+              '</div>' +
+            '</div>';
+
+          card.addEventListener('click', () => openJobDetail(job.id));
+          card.querySelector('.btn-pay-full').addEventListener('click', (e) => {
+            e.stopPropagation();
+            job.paymentStatus = 'paid';
+            job.deposit = Number(job.price) || 0;
+            job.updatedAt = new Date().toISOString();
+            persistState(true);
+            renderAll();
+            showToast('Đã chuyển vào Doanh thu (Thanh toán đủ)');
+          });
+          card.querySelector('.btn-pay-part').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openPartialPayModal(job.id);
+          });
+          card.querySelector('.btn-pay-msg').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openMsgModal(job.id, isUnpaid ? 'confirm' : 'deliver');
+          });
+          wrap.appendChild(card);
+        });
+      }
+
+      // Partial Payment Modal helpers
+      function openPartialPayModal(jobId) {
+        const job = state.jobs.find(j => j.id === jobId);
+        if (!job) return;
+        state.partialPayJobId = jobId;
+        const price = Number(job.price) || 0;
+        const currentPaid = getCollectedAmount(job);
+        const suggested = currentPaid > 0 ? currentPaid : Math.round(price * 0.3);
+
+        document.getElementById('partialPayJobInfo').innerHTML =
+          '<strong style="color:var(--text);">' + escapeHtml(job.title) + '</strong><br/>' +
+          'Tổng giá gói: <strong>' + formatVND(price) + '</strong>' +
+          (currentPaid > 0 ? ' • Hiện đã thu: ' + formatVND(currentPaid) : '');
+        const input = document.getElementById('partialPayAmount');
+        input.value = suggested > 0 ? suggested : '';
+        updatePartialPayPreview();
+        document.getElementById('partialPayModal').classList.add('open');
+      }
+
+      function closePartialPayModal() {
+        document.getElementById('partialPayModal').classList.remove('open');
+        state.partialPayJobId = null;
+      }
+
+      function updatePartialPayPreview() {
+        const job = state.jobs.find(j => j.id === state.partialPayJobId);
+        if (!job) return;
+        const price = Number(job.price) || 0;
+        const amt = Math.max(0, Number(document.getElementById('partialPayAmount').value) || 0);
+        const rem = Math.max(0, price - amt);
+        document.getElementById('partialPayPreview').textContent =
+          amt >= price && price > 0
+            ? 'Số tiền bằng hoặc lớn hơn tổng gói → sẽ đánh dấu Đã thanh toán đủ.'
+            : 'Sẽ ghi nhận ' + formatVND(amt) + ' vào Doanh thu • Còn thiếu: ' + formatVND(rem);
+      }
+
+      function savePartialPayment() {
+        const job = state.jobs.find(j => j.id === state.partialPayJobId);
+        if (!job) return;
+        const price = Number(job.price) || 0;
+        const amt = Math.max(0, Number(document.getElementById('partialPayAmount').value) || 0);
+        if (amt <= 0) {
+          showToast('Vui lòng nhập số tiền lớn hơn 0');
+          return;
+        }
+        if (price > 0 && amt >= price) {
+          job.paymentStatus = 'paid';
+          job.deposit = price;
+        } else {
+          job.paymentStatus = 'deposit';
+          job.deposit = amt;
+        }
+        job.updatedAt = new Date().toISOString();
+        persistState(true);
+        closePartialPayModal();
+        renderAll();
+        showToast('Đã ghi nhận ' + formatVND(amt) + ' vào Doanh thu!');
+      }
+
+      // Render Tab 3: Finance & Revenue (ONLY includes Paid & Partially Paid jobs)
+      function renderFinance() {
+        const monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+        document.getElementById('finPeriodLabel').textContent =
+          state.finScope === 'month'
+            ? monthNames[state.finMonth] + ', ' + state.finYear
+            : 'Năm ' + state.finYear;
+
+        const periodJobs = state.jobs.filter(j => {
+          if (!isRecordedInRevenue(j)) return false;
+          const d = parseDateStr(j.date);
+          if (d.getFullYear() !== state.finYear) return false;
+          if (state.finScope === 'month' && d.getMonth() !== state.finMonth) return false;
+          return true;
+        });
+
+        const totalContract = periodJobs.reduce((s, j) => s + (Number(j.price) || 0), 0);
+        const totalCollected = periodJobs.reduce((s, j) => s + getCollectedAmount(j), 0);
+        const totalReceivable = periodJobs.reduce((s, j) => s + getRemainingAmount(j), 0);
+        const totalExpense = periodJobs.reduce((s, j) => s + (Number(j.expense) || 0), 0);
+        const netProfit = totalCollected - totalExpense;
+
+        document.getElementById('financeKpis').innerHTML =
+          '<div class="kpi-card"><div class="kpi-label">Doanh thu thực thu</div><div class="kpi-val" style="color:var(--ios-green)">' + formatVND(totalCollected) + '</div><div class="kpi-sub">' + periodJobs.length + ' job đã TT / trả 1 phần</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Tổng giá trị gói</div><div class="kpi-val">' + formatVND(totalContract) + '</div><div class="kpi-sub">Không gồm job chờ TT</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Còn thiếu (trả 1 phần)</div><div class="kpi-val" style="color:' + (totalReceivable > 0 ? 'var(--ios-orange)' : 'var(--ios-green)') + '">' + formatVND(totalReceivable) + '</div><div class="kpi-sub">Cần thu nốt</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Lợi nhuận thực tế</div><div class="kpi-val" style="color:var(--ios-blue)">' + formatVND(netProfit) + '</div><div class="kpi-sub">Chi phí: ' + formatShortVND(totalExpense) + '</div></div>';
+
+        // 6-Month Pure SVG Bar Chart (only Paid & Partially Paid jobs)
+        renderRevenueChart();
+
+        // Recorded Revenue Jobs List for the selected period
+        const recordedSorted = [...periodJobs].sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('receivablesCount').textContent = recordedSorted.length + ' job';
+
+        const recWrap = document.getElementById('receivablesList');
+        if (!recordedSorted.length) {
+          recWrap.innerHTML = '<div class="ios-card empty-state"><p>Chưa có job nào đã thanh toán hoặc trả một phần trong kỳ này.</p></div>';
+        } else {
+          recWrap.innerHTML = '';
+          recordedSorted.forEach(job => {
+            const collected = getCollectedAmount(job);
+            const rem = getRemainingAmount(job);
+            const card = document.createElement('div');
+            card.className = 'job-card';
+            card.innerHTML =
+              '<div class="job-accent-bar" style="background:' + (job.paymentStatus === 'paid' ? 'var(--ios-green)' : 'var(--ios-blue)') + '"></div>' +
+              '<div class="job-body">' +
+                '<div class="job-top-row">' +
+                  '<h3 class="job-title">' + escapeHtml(job.title) + '</h3>' +
+                  '<span class="paid-text">+' + formatVND(collected) + '</span>' +
+                '</div>' +
+                '<div class="job-meta">' +
+                  '<span>👤 ' + escapeHtml(job.client || 'Chưa ghi tên') + '</span>' +
+                  '<span>📅 ' + parseDateStr(job.date).toLocaleDateString('vi-VN') + '</span>' +
+                '</div>' +
+                '<div class="job-badges">' +
+                  '<span class="pill ' + (job.paymentStatus === 'paid' ? 'pill-paid' : 'pill-deposit') + '">' + PAY_LABELS[job.paymentStatus] + '</span>' +
+                  (rem > 0 ? '<span class="pill pill-unpaid">Còn thiếu ' + formatVND(rem) + '</span>' : '') +
+                '</div>' +
+                (rem > 0
+                  ? '<div style="margin-top:9px; display:flex; gap:8px; flex-wrap:wrap;">' +
+                      '<button type="button" class="ios-btn ios-btn-green ios-btn-sm mark-paid-btn">✓ Thu đủ nốt</button>' +
+                      '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm send-msg-btn">💬 Nhắn khách</button>' +
+                    '</div>'
+                  : '') +
+              '</div>';
+            card.addEventListener('click', () => openJobDetail(job.id));
+            const markBtn = card.querySelector('.mark-paid-btn');
+            if (markBtn) {
+              markBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                job.paymentStatus = 'paid';
+                job.deposit = job.price;
+                job.updatedAt = new Date().toISOString();
+                persistState(true);
+                renderAll();
+                showToast('Đã tất toán: ' + job.title);
+              });
+            }
+            const msgBtn = card.querySelector('.send-msg-btn');
+            if (msgBtn) {
+              msgBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openMsgModal(job.id, 'deliver');
+              });
+            }
+            recWrap.appendChild(card);
+          });
+        }
+
+        // Expenses Breakdown (for jobs in Revenue)
+        document.getElementById('expensesTotalLabel').textContent = 'Tổng: ' + formatVND(totalExpense);
+        const expWrap = document.getElementById('expensesBreakdown');
+        const expJobs = periodJobs.filter(j => (Number(j.expense) || 0) > 0);
+        if (!expJobs.length) {
+          expWrap.innerHTML = '<div class="card-pad" style="font-size:13px; color:var(--text-secondary);">Chưa ghi nhận chi phí phát sinh nào cho các job đã thu trong kỳ này.</div>';
+        } else {
+          expWrap.innerHTML = expJobs.map(j =>
+            '<div class="settings-row">' +
+              '<div>' +
+                '<div class="settings-row-title" style="font-size:14px;">' + escapeHtml(j.title) + '</div>' +
+                '<div class="settings-row-sub">' + escapeHtml(j.expenseNote || 'Chi phí vận hành / thiết bị') + '</div>' +
+              '</div>' +
+              '<strong style="color:var(--ios-orange); font-size:14px; white-space:nowrap;">' + formatVND(j.expense) + '</strong>' +
+            '</div>'
+          ).join('');
+        }
+      }
+
+      function renderRevenueChart() {
+        const months = [];
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(state.finYear, state.finMonth - i, 1);
+          const y = d.getFullYear();
+          const m = d.getMonth();
+          const mJobs = state.jobs.filter(j => {
+            if (!isRecordedInRevenue(j)) return false;
+            const jd = parseDateStr(j.date);
+            return jd.getFullYear() === y && jd.getMonth() === m;
+          });
+          months.push({
+            label: 'T' + (m + 1) + '/' + String(y).slice(-2),
+            rev: mJobs.reduce((s, j) => s + (Number(j.price) || 0), 0),
+            col: mJobs.reduce((s, j) => s + getCollectedAmount(j), 0),
+            exp: mJobs.reduce((s, j) => s + (Number(j.expense) || 0), 0)
+          });
+        }
+
+        const maxVal = Math.max(1000000, ...months.map(m => Math.max(m.rev, m.col, m.exp)));
+        const w = 520, h = 175, padL = 44, padR = 12, padT = 16, padB = 28;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const groupW = plotW / months.length;
+        const barW = Math.min(16, groupW / 4.2);
+
+        let svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; max-width:100%; height:auto; display:block;" role="img" aria-label="Biểu đồ doanh thu 6 tháng">';
+
+        // Horizontal gridlines
+        for (let step = 0; step <= 3; step++) {
+          const val = (maxVal / 3) * step;
+          const y = padT + plotH - (plotH * step / 3);
+          svg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--separator)" stroke-width="1"/>';
+          svg += '<text x="' + (padL - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--text-tertiary)">' + formatShortVND(val) + '</text>';
+        }
+
+        months.forEach((m, idx) => {
+          const cx = padL + idx * groupW + groupW / 2;
+          const bars = [
+            { val: m.rev, color: 'var(--ios-blue)', dx: -barW - 2 },
+            { val: m.col, color: 'var(--ios-green)', dx: 0 },
+            { val: m.exp, color: 'var(--ios-orange)', dx: barW + 2 }
+          ];
+          bars.forEach(b => {
+            const bh = Math.max(b.val > 0 ? 3 : 0, (b.val / maxVal) * plotH);
+            const y = padT + plotH - bh;
+            svg += '<rect x="' + (cx + b.dx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="' + b.color + '"><title>' + m.label + ': ' + formatVND(b.val) + '</title></rect>';
+          });
+          svg += '<text x="' + cx.toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-secondary)">' + m.label + '</text>';
+        });
+
+        svg += '</svg>';
+        document.getElementById('revenueChartWrap').innerHTML = svg;
+      }
+
+      // Render Tab 4: Settings & Crew
+      function renderSettings() {
+        document.getElementById('syncMemberName').value = state.syncConfig.memberName || '';
+        document.getElementById('syncRoomCode').value = state.syncConfig.roomCode || '';
+        document.getElementById('syncFirebaseUrl').value = state.syncConfig.firebaseUrl || '';
+
+        const wrap = document.getElementById('crewManageList');
+        wrap.innerHTML = '';
+        state.crewList.forEach(name => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'crew-chip selected';
+          pill.textContent = name + ' ×';
+          pill.title = 'Bấm để xóa thành viên';
+          pill.addEventListener('click', () => {
+            if (state.crewList.length <= 1) {
+              showToast('Cần giữ lại ít nhất 1 thành viên');
+              return;
+            }
+            state.crewList = state.crewList.filter(c => c !== name);
+            persistState(true);
+            renderSettings();
+          });
+          wrap.appendChild(pill);
+        });
+        updateSyncIndicator();
+      }
+
+      // Job Form Modal
+      let selectedFormCrew = [];
+
+      function renderFormCrewSelector() {
+        const wrap = document.getElementById('formCrewSelector');
+        wrap.innerHTML = '';
+        state.crewList.forEach(member => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSel = selectedFormCrew.includes(member);
+          btn.className = 'crew-chip' + (isSel ? ' selected' : '');
+          btn.textContent = (isSel ? '✓ ' : '+ ') + member;
+          btn.addEventListener('click', () => {
+            if (selectedFormCrew.includes(member)) {
+              selectedFormCrew = selectedFormCrew.filter(c => c !== member);
+            } else {
+              selectedFormCrew.push(member);
+            }
+            renderFormCrewSelector();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function updateFormFinancePreview() {
+        const price = Number(document.getElementById('fPrice').value) || 0;
+        const payStatus = document.getElementById('fPaymentStatus').value;
+        const depositInput = document.getElementById('fDeposit');
+        if (payStatus === 'paid') {
+          depositInput.value = price;
+        } else if (payStatus === 'unpaid') {
+          depositInput.value = 0;
+        }
+        const collected = payStatus === 'paid' ? price : payStatus === 'deposit' ? Math.min(price, Number(depositInput.value) || 0) : 0;
+        const rem = Math.max(0, price - collected);
+        const exp = Number(document.getElementById('fExpense').value) || 0;
+        document.getElementById('fFinancePreview').textContent =
+          'Còn khách phải thanh toán: ' + formatVND(rem) + ' • Lãi dự kiến: ' + formatVND(price - exp);
+      }
+
+      function checkFormConflict() {
+        const id = document.getElementById('fId').value;
+        const date = document.getElementById('fDate').value;
+        const startTime = document.getElementById('fStart').value;
+        const endTime = document.getElementById('fEnd').value;
+        const probe = { id: id || '__new__', date, startTime, endTime };
+        const overlaps = state.jobs.filter(j => jobsOverlap(probe, j));
+        const alertEl = document.getElementById('formConflictAlert');
+        if (overlaps.length > 0) {
+          alertEl.innerHTML =
+            '<div class="conflict-banner"><span>⚠️</span><div><strong>Trùng giờ với lịch khác:</strong> ' +
+            overlaps.map(o => escapeHtml(o.title) + ' (' + o.startTime + '–' + o.endTime + ')').join(', ') +
+            '</div></div>';
+        } else {
+          alertEl.innerHTML = '';
+        }
+      }
+
+      function openJobForm(jobId, presetDate) {
+        const job = jobId ? state.jobs.find(j => j.id === jobId) : null;
+        document.getElementById('jobFormTitle').textContent = job ? 'Chỉnh sửa lịch' : 'Thêm lịch mới';
+        document.getElementById('fId').value = job ? job.id : '';
+        document.getElementById('fTitle').value = job ? job.title : '';
+        document.getElementById('fCategory').value = job ? job.category : 'Chụp ảnh';
+        document.getElementById('fDate').value = job ? job.date : (presetDate || state.selectedDate);
+        document.getElementById('fDeadline').value = job ? (job.deadline || '') : addDays(presetDate || state.selectedDate, 5);
+        document.getElementById('fStart').value = job ? (job.startTime || '07:30') : '07:30';
+        document.getElementById('fEnd').value = job ? (job.endTime || '11:30') : '11:30';
+        document.getElementById('fClient').value = job ? (job.client || '') : '';
+        document.getElementById('fPhone').value = job ? (job.phone || '') : '';
+        document.getElementById('fLocation').value = job ? (job.location || '') : '';
+        document.getElementById('fPrice').value = job ? (job.price || 0) : '';
+        document.getElementById('fPaymentStatus').value = job ? job.paymentStatus : 'unpaid';
+        document.getElementById('fDeposit').value = job ? (job.deposit || 0) : 0;
+        document.getElementById('fExpense').value = job ? (job.expense || 0) : 0;
+        document.getElementById('fExpenseNote').value = job ? (job.expenseNote || '') : '';
+        document.getElementById('fStage').value = job ? job.stage : 'waiting';
+        document.getElementById('fLink').value = job ? (job.link || '') : '';
+        document.getElementById('fNotes').value = job ? (job.notes || '') : '';
+
+        selectedFormCrew = job && Array.isArray(job.crew) ? [...job.crew] : [state.crewList[0]];
+        renderFormCrewSelector();
+        updateFormFinancePreview();
+        checkFormConflict();
+        document.getElementById('jobFormModal').classList.add('open');
+      }
+
+      function closeJobForm() {
+        document.getElementById('jobFormModal').classList.remove('open');
+      }
+
+      function saveJobFromForm() {
+        const title = document.getElementById('fTitle').value.trim();
+        const date = document.getElementById('fDate').value;
+        if (!title || !date) {
+          showToast('Vui lòng nhập tên lịch và ngày chụp/quay');
+          return;
+        }
+        const id = document.getElementById('fId').value;
+        const price = Math.max(0, Number(document.getElementById('fPrice').value) || 0);
+        const paymentStatus = document.getElementById('fPaymentStatus').value;
+        let deposit = Math.max(0, Number(document.getElementById('fDeposit').value) || 0);
+        if (paymentStatus === 'paid') deposit = price;
+        if (paymentStatus === 'unpaid') deposit = 0;
+
+        const payload = {
+          id: id || ('job_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
+          title,
+          category: document.getElementById('fCategory').value,
+          date,
+          deadline: document.getElementById('fDeadline').value,
+          startTime: document.getElementById('fStart').value || '08:00',
+          endTime: document.getElementById('fEnd').value || '11:00',
+          client: document.getElementById('fClient').value.trim(),
+          phone: document.getElementById('fPhone').value.trim(),
+          location: document.getElementById('fLocation').value.trim(),
+          price,
+          deposit,
+          paymentStatus,
+          expense: Math.max(0, Number(document.getElementById('fExpense').value) || 0),
+          expenseNote: document.getElementById('fExpenseNote').value.trim(),
+          stage: document.getElementById('fStage').value,
+          crew: [...selectedFormCrew],
+          link: document.getElementById('fLink').value.trim(),
+          notes: document.getElementById('fNotes').value.trim(),
+          updatedAt: new Date().toISOString()
+        };
+
+        if (id) {
+          const idx = state.jobs.findIndex(j => j.id === id);
+          if (idx >= 0) state.jobs[idx] = payload;
+        } else {
+          state.jobs.push(payload);
+        }
+
+        state.selectedDate = date;
+        const d = parseDateStr(date);
+        state.viewYear = d.getFullYear();
+        state.viewMonth = d.getMonth();
+
+        persistState(true);
+        closeJobForm();
+        renderAll();
+        showToast(id ? 'Đã cập nhật lịch' : 'Đã thêm lịch mới');
+      }
+
+      // Job Detail Modal
+      function openJobDetail(jobId) {
+        const job = state.jobs.find(j => j.id === jobId);
+        if (!job) return;
+        state.detailJobId = jobId;
+
+        const phoneClean = sanitizePhone(job.phone);
+        const collected = getCollectedAmount(job);
+        const remaining = getRemainingAmount(job);
+        const net = (Number(job.price) || 0) - (Number(job.expense) || 0);
+        const mapUrl = job.location ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(job.location)) : '#';
+
+        const body = document.getElementById('jobDetailBody');
+        body.innerHTML =
+          '<div class="ios-card card-pad" style="margin-bottom:12px;">' +
+            '<div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">' +
+              '<h2 style="margin:0; font-size:18px; line-height:1.3;">' + escapeHtml(job.title) + '</h2>' +
+              '<span class="pill pill-cat">' + escapeHtml(job.category) + '</span>' +
+            '</div>' +
+            '<div style="margin-top:8px; font-size:14px; color:var(--text-secondary); display:flex; flex-direction:column; gap:4px;">' +
+              '<div>📅 ' + parseDateStr(job.date).toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) + ' • <strong>' + escapeHtml(job.startTime) + ' – ' + escapeHtml(job.endTime) + '</strong></div>' +
+              (job.location ? '<div>📍 ' + escapeHtml(job.location) + '</div>' : '') +
+              (job.client ? '<div>👤 ' + escapeHtml(job.client) + (job.phone ? ' (' + escapeHtml(job.phone) + ')' : '') + '</div>' : '') +
+              '<div>🎬 Ekip: ' + escapeHtml((job.crew || []).join(', ') || 'Chưa phân công') + '</div>' +
+              (job.deadline ? '<div>⏳ Hạn trả file: ' + parseDateStr(job.deadline).toLocaleDateString('vi-VN') + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+
+          '<div class="quick-actions-grid">' +
+            '<a class="quick-action-tile' + (phoneClean ? '' : ' disabled') + '" href="' + (phoneClean ? 'tel:' + phoneClean : '#') + '"><span>📞</span><span>Gọi điện</span></a>' +
+            '<a class="quick-action-tile' + (phoneClean ? '' : ' disabled') + '" href="' + (phoneClean ? 'https://zalo.me/' + phoneClean : '#') + '" target="_blank" rel="noopener"><span>💬</span><span>Zalo</span></a>' +
+            '<a class="quick-action-tile' + (job.location ? '' : ' disabled') + '" href="' + mapUrl + '" target="_blank" rel="noopener"><span>🗺️</span><span>Bản đồ</span></a>' +
+            '<button type="button" class="quick-action-tile" id="detailMsgTemplateBtn"><span>✉️</span><span>Nhắn cọc</span></button>' +
+          '</div>' +
+
+          '<div class="settings-group" style="margin-bottom:12px;">' +
+            '<div class="settings-row"><span>Tổng giá gói</span><strong>' + formatVND(job.price) + '</strong></div>' +
+            '<div class="settings-row"><span>Đã thu (Cọc / TT)</span><strong style="color:var(--ios-green)">' + formatVND(collected) + '</strong></div>' +
+            '<div class="settings-row"><span>Khách còn nợ</span><strong style="color:' + (remaining > 0 ? 'var(--ios-orange)' : 'var(--ios-green)') + '">' + formatVND(remaining) + '</strong></div>' +
+            '<div class="settings-row"><div><div>Chi phí phát sinh</div><div class="settings-row-sub">' + escapeHtml(job.expenseNote || 'Không có') + '</div></div><strong>' + formatVND(job.expense) + '</strong></div>' +
+            '<div class="settings-row"><span>Lợi nhuận dự kiến</span><strong style="color:var(--ios-blue)">' + formatVND(net) + '</strong></div>' +
+          '</div>' +
+
+          '<div class="settings-group" style="margin-bottom:12px;">' +
+            '<div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">' +
+              '<span class="form-label">Cập nhật nhanh thanh toán</span>' +
+              '<div class="segmented" id="detailPaySeg">' +
+                '<button type="button" class="segmented-btn' + (job.paymentStatus === 'unpaid' ? ' active' : '') + '" data-setpay="unpaid">Chờ TT</button>' +
+                '<button type="button" class="segmented-btn' + (job.paymentStatus === 'deposit' ? ' active' : '') + '" data-setpay="deposit">Trả 1 phần</button>' +
+                '<button type="button" class="segmented-btn' + (job.paymentStatus === 'paid' ? ' active' : '') + '" data-setpay="paid">Đã TT</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">' +
+              '<span class="form-label">Tiến độ hậu kỳ</span>' +
+              '<div class="segmented" id="detailStageSeg">' +
+                '<button type="button" class="segmented-btn' + (job.stage === 'waiting' ? ' active' : '') + '" data-setstage="waiting">Chờ chụp</button>' +
+                '<button type="button" class="segmented-btn' + (job.stage === 'editing' ? ' active' : '') + '" data-setstage="editing">Hậu kỳ</button>' +
+                '<button type="button" class="segmented-btn' + (job.stage === 'delivered' ? ' active' : '') + '" data-setstage="delivered">Đã trả file</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          (job.link || job.notes
+            ? '<div class="ios-card card-pad" style="margin-bottom:14px; font-size:14px; line-height:1.5;">' +
+                (job.link ? '<div style="margin-bottom:6px;">🔗 <a href="' + escapeHtml(job.link) + '" target="_blank" rel="noopener" style="color:var(--ios-blue); word-break:break-all;">Mở link Concept / Drive trả ảnh</a></div>' : '') +
+                (job.notes ? '<div style="color:var(--text-secondary); white-space:pre-wrap;">' + escapeHtml(job.notes) + '</div>' : '') +
+              '</div>'
+            : '') +
+
+          '<button type="button" class="ios-btn ios-btn-danger" style="width:100%;" id="deleteJobBtn">Xóa lịch này</button>';
+
+        body.querySelector('#detailMsgTemplateBtn').addEventListener('click', () => openMsgModal(job.id, 'confirm'));
+
+        body.querySelectorAll('[data-setpay]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.setpay;
+            job.paymentStatus = val;
+            if (val === 'paid') job.deposit = job.price;
+            if (val === 'unpaid') job.deposit = 0;
+            if (val === 'deposit' && (!job.deposit || job.deposit >= job.price)) {
+              job.deposit = Math.round((Number(job.price) || 0) * 0.3);
+            }
+            job.updatedAt = new Date().toISOString();
+            persistState(true);
+            renderAll();
+            openJobDetail(job.id);
+            showToast('Đã cập nhật: ' + PAY_LABELS[val]);
+          });
+        });
+
+        body.querySelectorAll('[data-setstage]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            job.stage = btn.dataset.setstage;
+            job.updatedAt = new Date().toISOString();
+            persistState(true);
+            renderAll();
+            openJobDetail(job.id);
+            showToast('Đã chuyển sang: ' + STAGE_LABELS[job.stage]);
+          });
+        });
+
+        body.querySelector('#deleteJobBtn').addEventListener('click', () => {
+          openConfirm('Xóa lịch quay chụp?', 'Bạn có chắc muốn xóa "' + job.title + '" khỏi lịch không?', () => {
+            state.jobs = state.jobs.filter(j => j.id !== job.id);
+            persistState(true);
+            closeJobDetail();
+            renderAll();
+            showToast('Đã xóa lịch');
+          });
+        });
+
+        document.getElementById('jobDetailModal').classList.add('open');
+      }
+
+      function closeJobDetail() {
+        document.getElementById('jobDetailModal').classList.remove('open');
+      }
+
+      // Client Confirmation Message Modal
+      function buildClientMessage(job, type) {
+        const dateFormatted = parseDateStr(job.date).toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+        const collected = getCollectedAmount(job);
+        const remaining = getRemainingAmount(job);
+        const clientName = job.client || 'bạn';
+
+        if (type === 'confirm') {
+          return 'Chào ' + clientName + ', mình gửi xác nhận lịch làm việc nhé:\n' +
+            '• Gói dịch vụ: ' + job.title + ' (' + job.category + ')\n' +
+            '• Thời gian: ' + job.startTime + ' – ' + job.endTime + ', ' + dateFormatted + '\n' +
+            (job.location ? '• Địa điểm: ' + job.location + '\n' : '') +
+            '• Tổng chi phí: ' + formatVND(job.price) + '\n' +
+            '• Đã cọc: ' + formatVND(collected) + '\n' +
+            '• Còn lại thanh toán sau buổi chụp: ' + formatVND(remaining) + '\n' +
+            'Cảm ơn ' + clientName + ' đã tin tưởng ekip!';
+        }
+        if (type === 'remind') {
+          return 'Chào ' + clientName + ', mình nhắc lịch ' + job.title + ' vào lúc ' + job.startTime + ' ngày ' + dateFormatted +
+            (job.location ? ' tại ' + job.location : '') + ' nhé.\n' +
+            'Ekip sẽ có mặt sớm để chuẩn bị thiết bị. Có thay đổi gì ' + clientName + ' nhắn mình trước nha!';
+        }
+        return 'Chào ' + clientName + ', sản phẩm của buổi ' + job.title + ' đã hoàn thiện!\n' +
+          (job.link ? '• Link tải ảnh/video: ' + job.link + '\n' : '') +
+          (remaining > 0 ? '• Chi phí còn lại: ' + formatVND(remaining) + ' (nhờ ' + clientName + ' tất toán giúp ekip nha).\n' : '• Đơn đã tất toán đầy đủ.\n') +
+          'Cảm ơn ' + clientName + ' rất nhiều, hy vọng sẽ tiếp tục đồng hành lần tới!';
+      }
+
+      function openMsgModal(jobId, type) {
+        const job = state.jobs.find(j => j.id === jobId);
+        if (!job) return;
+        state.msgJobId = jobId;
+        state.msgType = type || 'confirm';
+        document.querySelectorAll('#msgTypeSeg .segmented-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.msgtype === state.msgType);
+        });
+        document.getElementById('msgTemplatePreview').textContent = buildClientMessage(job, state.msgType);
+        document.getElementById('msgTemplateModal').classList.add('open');
+      }
+
+      function copyCurrentMsg() {
+        const text = document.getElementById('msgTemplatePreview').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép tin nhắn!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Đã sao chép tin nhắn!');
+        } catch (e) {
+          showToast('Không thể sao chép tự động');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Render Everything
+      function renderAll() {
+        applyTheme();
+        renderCalendar();
+        renderWorkflow();
+        renderPending();
+        renderFinance();
+        renderSettings();
+      }
+
+      // Switch Tab
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        const titles = {
+          calendar: 'Lịch Quay Chụp',
+          workflow: 'Tiến độ Hậu kỳ',
+          pending: 'Chờ thanh toán',
+          finance: 'Doanh thu',
+          settings: 'Ekip & Đồng bộ'
+        };
+        document.getElementById('headerTitle').textContent = titles[tabName] || 'ShootCal';
+        document.querySelectorAll('.tab-view').forEach(sec => sec.classList.remove('active'));
+        document.getElementById('tab-' + tabName).classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        renderAll();
+      }
+
+      // Wire All Event Listeners
+      function bindEvents() {
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Header buttons
+        document.getElementById('openAddJobBtn').addEventListener('click', () => openJobForm(null, state.selectedDate));
+        document.getElementById('addForSelectedDayBtn').addEventListener('click', () => openJobForm(null, state.selectedDate));
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          persistState(false);
+          applyTheme();
+        });
+        document.getElementById('syncStatusPill').addEventListener('click', () => {
+          if (isCloudConfigured() && navigator.onLine) syncWithCloud(false);
+          else switchTab('settings');
+        });
+
+        // Calendar mode segmented control
+        document.querySelectorAll('[data-calmode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.calMode = btn.dataset.calmode;
+            document.querySelectorAll('[data-calmode]').forEach(b => b.classList.toggle('active', b === btn));
+            renderCalendar();
+          });
+        });
+
+        // Calendar navigation
+        document.getElementById('todayBtn').addEventListener('click', () => {
+          const now = new Date();
+          state.viewYear = now.getFullYear();
+          state.viewMonth = now.getMonth();
+          state.selectedDate = toDateStr(now);
+          renderCalendar();
+        });
+
+        document.getElementById('prevPeriodBtn').addEventListener('click', () => {
+          if (state.calMode === 'week') {
+            state.selectedDate = addDays(state.selectedDate, -7);
+            const d = parseDateStr(state.selectedDate);
+            state.viewYear = d.getFullYear();
+            state.viewMonth = d.getMonth();
+          } else {
+            state.viewMonth -= 1;
+            if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear -= 1; }
+          }
+          renderCalendar();
+        });
+
+        document.getElementById('nextPeriodBtn').addEventListener('click', () => {
+          if (state.calMode === 'week') {
+            state.selectedDate = addDays(state.selectedDate, 7);
+            const d = parseDateStr(state.selectedDate);
+            state.viewYear = d.getFullYear();
+            state.viewMonth = d.getMonth();
+          } else {
+            state.viewMonth += 1;
+            if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear += 1; }
+          }
+          renderCalendar();
+        });
+
+        // Payment filter chips
+        document.querySelectorAll('[data-payfilter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.payFilter = btn.dataset.payfilter;
+            document.querySelectorAll('[data-payfilter]').forEach(b => b.classList.toggle('active', b === btn));
+            renderCalendar();
+          });
+        });
+
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderCalendar();
+        });
+
+        // Workflow filter
+        document.querySelectorAll('[data-wf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.workflowFilter = btn.dataset.wf;
+            document.querySelectorAll('[data-wf]').forEach(b => b.classList.toggle('active', b === btn));
+            renderWorkflow();
+          });
+        });
+
+        // Pending payment filter
+        document.querySelectorAll('[data-pf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.pendingFilter = btn.dataset.pf;
+            document.querySelectorAll('[data-pf]').forEach(b => b.classList.toggle('active', b === btn));
+            renderPending();
+          });
+        });
+
+        // Partial payment modal events
+        document.getElementById('cancelPartialPayBtn').addEventListener('click', closePartialPayModal);
+        document.getElementById('savePartialPayBtn').addEventListener('click', savePartialPayment);
+        document.getElementById('confirmPartialPayPrimaryBtn').addEventListener('click', savePartialPayment);
+        document.getElementById('partialPayAmount').addEventListener('input', updatePartialPayPreview);
+        document.querySelectorAll('#partialQuickBtns [data-pct]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const job = state.jobs.find(j => j.id === state.partialPayJobId);
+            if (!job) return;
+            const pct = Number(btn.dataset.pct) || 0.3;
+            document.getElementById('partialPayAmount').value = Math.round((Number(job.price) || 0) * pct);
+            updatePartialPayPreview();
+          });
+        });
+
+        // Finance controls
+        document.getElementById('finPrevBtn').addEventListener('click', () => {
+          if (state.finScope === 'year') {
+            state.finYear -= 1;
+          } else {
+            state.finMonth -= 1;
+            if (state.finMonth < 0) { state.finMonth = 11; state.finYear -= 1; }
+          }
+          renderFinance();
+        });
+        document.getElementById('finNextBtn').addEventListener('click', () => {
+          if (state.finScope === 'year') {
+            state.finYear += 1;
+          } else {
+            state.finMonth += 1;
+            if (state.finMonth > 11) { state.finMonth = 0; state.finYear += 1; }
+          }
+          renderFinance();
+        });
+        document.querySelectorAll('[data-finscope]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.finScope = btn.dataset.finscope;
+            document.querySelectorAll('[data-finscope]').forEach(b => b.classList.toggle('active', b === btn));
+            renderFinance();
+          });
+        });
+
+        // Job Form modal events
+        document.getElementById('cancelJobFormBtn').addEventListener('click', closeJobForm);
+        document.getElementById('saveJobBtn').addEventListener('click', saveJobFromForm);
+        ['fPrice', 'fPaymentStatus', 'fDeposit', 'fExpense'].forEach(id => {
+          document.getElementById(id).addEventListener('input', updateFormFinancePreview);
+          document.getElementById(id).addEventListener('change', updateFormFinancePreview);
+        });
+        ['fDate', 'fStart', 'fEnd'].forEach(id => {
+          document.getElementById(id).addEventListener('change', checkFormConflict);
+        });
+
+        // Job Detail modal events
+        document.getElementById('closeDetailBtn').addEventListener('click', closeJobDetail);
+        document.getElementById('editFromDetailBtn').addEventListener('click', () => {
+          const id = state.detailJobId;
+          closeJobDetail();
+          openJobForm(id);
+        });
+
+        // Message modal events
+        document.getElementById('closeMsgModalBtn').addEventListener('click', () => {
+          document.getElementById('msgTemplateModal').classList.remove('open');
+        });
+        document.getElementById('copyMsgBtn').addEventListener('click', copyCurrentMsg);
+        document.getElementById('copyMsgPrimaryBtn').addEventListener('click', copyCurrentMsg);
+        document.querySelectorAll('[data-msgtype]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.msgType = btn.dataset.msgtype;
+            document.querySelectorAll('[data-msgtype]').forEach(b => b.classList.toggle('active', b === btn));
+            const job = state.jobs.find(j => j.id === state.msgJobId);
+            if (job) document.getElementById('msgTemplatePreview').textContent = buildClientMessage(job, state.msgType);
+          });
+        });
+
+        // Confirm modal
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = confirmCallback;
+          closeConfirm();
+          if (cb) cb();
+        });
+
+        // Backdrop close
+        ['jobFormModal', 'jobDetailModal', 'msgTemplateModal', 'partialPayModal', 'confirmModal'].forEach(id => {
+          const el = document.getElementById(id);
+          el.addEventListener('click', (e) => {
+            if (e.target === el) el.classList.remove('open');
+          });
+        });
+
+        // Settings & Sync
+        document.getElementById('darkModeSwitch').addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          persistState(false);
+          applyTheme();
+        });
+
+        document.getElementById('saveSyncConfigBtn').addEventListener('click', () => {
+          state.syncConfig.memberName = document.getElementById('syncMemberName').value.trim() || 'Thành viên';
+          state.syncConfig.roomCode = document.getElementById('syncRoomCode').value.trim();
+          state.syncConfig.firebaseUrl = document.getElementById('syncFirebaseUrl').value.trim();
+          persistState(false);
+          showToast('Đã lưu cấu hình đồng bộ');
+          if (isCloudConfigured() && navigator.onLine) syncWithCloud(false);
+        });
+
+        document.getElementById('syncNowBtn').addEventListener('click', () => syncWithCloud(false));
+
+        document.getElementById('addCrewBtn').addEventListener('click', () => {
+          const input = document.getElementById('newCrewInput');
+          const name = input.value.trim();
+          if (!name) return;
+          if (!state.crewList.includes(name)) {
+            state.crewList.push(name);
+            persistState(true);
+            renderSettings();
+            showToast('Đã thêm thành viên: ' + name);
+          }
+          input.value = '';
+        });
+
+        // Export / Import JSON
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const dataStr = JSON.stringify({ jobs: state.jobs, crewList: state.crewList, exportedAt: new Date().toISOString() }, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'shootcal_backup_' + toDateStr(new Date()) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Đã xuất file sao lưu JSON');
+        });
+
+        document.getElementById('importJsonBtn').addEventListener('click', () => {
+          document.getElementById('importFileInput').click();
+        });
+
+        document.getElementById('importFileInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || ''));
+              if (!Array.isArray(parsed.jobs)) throw new Error('Invalid format');
+              state.jobs = parsed.jobs;
+              if (Array.isArray(parsed.crewList) && parsed.crewList.length) state.crewList = parsed.crewList;
+              persistState(true);
+              renderAll();
+              showToast('Đã nhập ' + state.jobs.length + ' lịch thành công!');
+            } catch (err) {
+              showToast('File JSON không hợp lệ');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('resetSampleBtn').addEventListener('click', () => {
+          openConfirm('Nạp lại dữ liệu mẫu?', 'Dữ liệu hiện tại sẽ được thay bằng 6 lịch mẫu để dùng thử.', () => {
+            state.jobs = buildSampleJobs();
+            persistState(false);
+            renderAll();
+            showToast('Đã nạp lại dữ liệu mẫu');
+          });
+        });
+
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+          openConfirm('Xóa toàn bộ lịch?', 'Tất cả lịch đang lưu trên máy sẽ bị xóa để bạn bắt đầu mới.', () => {
+            state.jobs = [];
+            persistState(true);
+            renderAll();
+            showToast('Đã xóa toàn bộ lịch');
+          });
+        });
+
+        // Online/Offline events for automatic offline-first sync
+        window.addEventListener('online', () => {
+          updateSyncIndicator();
+          showToast('Đã có mạng trở lại!');
+          if (isCloudConfigured()) syncWithCloud(true);
+        });
+        window.addEventListener('offline', () => {
+          updateSyncIndicator();
+          showToast('Chuyển sang chế độ ngoại tuyến (Offline)');
+        });
+      }
+
+      // Initialize
+      loadState();
+      bindEvents();
+      renderAll();
+
+      // Register Service Worker for true offline PWA caching on iOS Safari
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
