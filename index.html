@@ -97,22 +97,22 @@
     .app-shell {
       display: flex;
       flex-direction: column;
-      min-height: 100dvh;
+      min-height: 100vh;
       max-width: 1120px;
       margin: 0 auto;
-      padding-bottom: calc(96px + var(--safe-bottom));
+      padding-bottom: calc(74px + var(--safe-bottom));
     }
 
-    /* iOS Navigation Bar (Dynamic Island aware) */
+    /* iOS Navigation Bar */
     .ios-header {
       position: sticky;
       top: 0;
       z-index: 30;
       background: var(--glass);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border-bottom: 1px solid var(--glass-border);
-      padding: calc(max(12px, var(--safe-top)) + 6px) 14px 10px;
+      padding: calc(10px + var(--safe-top)) 16px 10px;
     }
 
     .header-row {
@@ -130,18 +130,13 @@
     }
 
     .header-title {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.4px;
       margin: 0;
       white-space: nowrap;
-    }
-    @media (max-width: 440px) {
-      .header-title { font-size: 19px; }
-      #syncPillText { display: none; }
-      .sync-pill { padding: 6px; }
-      .icon-btn { width: 34px; height: 34px; }
-      .header-actions { gap: 5px; }
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sync-pill {
@@ -268,27 +263,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
-    }
-    .cal-seg-wrap {
-      width: 100%;
-    }
-    @media (min-width: 640px) {
-      .cal-seg-wrap {
-        width: auto;
-        min-width: 240px;
-        max-width: 300px;
-        flex: 1;
-      }
-    }
-    @media (max-width: 639px) {
-      .month-nav {
-        width: 100%;
-        justify-content: space-between;
-      }
-      .month-label { flex: 1; }
     }
 
     .month-nav {
@@ -363,17 +340,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: 4px 2px 5px;
-      min-height: 48px;
-      border-radius: 11px;
+      padding: 5px 2px 6px;
+      min-height: 54px;
+      border-radius: 12px;
       position: relative;
       transition: background 0.12s ease;
-    }
-    @media (max-width: 639px) {
-      .day-cell { min-height: 41px; padding: 3px 1px 3px; }
-      .day-num { width: 27px; height: 27px; font-size: 14px; margin-bottom: 2px; }
-      .chip { padding: 5px 9px; font-size: 11.5px; }
-      .main-content { padding: 10px 12px 24px; }
     }
     .day-cell:hover { background: var(--bg-secondary); }
     .day-cell.other-month { opacity: 0.34; }
@@ -768,10 +739,10 @@
       right: 0;
       z-index: 35;
       background: var(--glass);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border-top: 1px solid var(--glass-border);
-      padding: 8px 6px calc(max(10px, var(--safe-bottom)) + 2px);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
     }
     .tabbar-inner {
       max-width: 720px;
@@ -828,7 +799,7 @@
     .ios-sheet {
       width: 100%;
       max-width: 560px;
-      max-height: calc(100dvh - max(20px, var(--safe-top)) - 14px);
+      max-height: 92vh;
       background: var(--bg);
       border-radius: 20px 20px 0 0;
       display: flex;
@@ -952,7 +923,7 @@
     /* Toast Notification */
     .ios-toast {
       position: fixed;
-      top: calc(max(16px, var(--safe-top)) + 12px);
+      top: calc(16px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%) translateY(-80px);
       z-index: 80;
@@ -990,117 +961,6 @@
       line-height: 1.5;
       margin-bottom: 12px;
     }
-
-    .icon-btn.ai-sparkle {
-      background: linear-gradient(135deg, #007AFF, #AF52DE);
-      color: #FFFFFF;
-      box-shadow: 0 2px 10px rgba(175, 82, 222, 0.28);
-    }
-
-    .ai-chat-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 200px;
-      max-height: 46vh;
-      overflow-y: auto;
-      padding: 4px 2px 10px;
-      margin-bottom: 10px;
-    }
-
-    .ai-bubble {
-      max-width: 88%;
-      padding: 10px 13px;
-      border-radius: 14px;
-      font-size: 14px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .ai-bubble.user {
-      align-self: flex-end;
-      background: var(--ios-blue);
-      color: #FFFFFF;
-      border-bottom-right-radius: 4px;
-    }
-    .ai-bubble.model {
-      align-self: flex-start;
-      background: var(--bg-elevated);
-      border: 1px solid var(--separator);
-      color: var(--text);
-      border-bottom-left-radius: 4px;
-    }
-
-    .ai-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .icon-btn.voice-active {
-      background: rgba(255, 59, 48, 0.16);
-      color: var(--ios-red);
-      animation: micPulse 1.6s infinite;
-    }
-
-    .voice-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 14px 8px 10px;
-      gap: 12px;
-    }
-
-    .voice-orb {
-      width: 92px;
-      height: 92px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #007AFF, #AF52DE);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 26px rgba(0, 122, 255, 0.35);
-      transition: transform 0.18s ease, background 0.2s ease;
-    }
-    .voice-orb:active { transform: scale(0.94); }
-    .voice-orb.listening {
-      background: linear-gradient(135deg, #FF3B30, #FF2D55);
-      box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.5);
-      animation: orbRipple 1.4s infinite;
-    }
-    .voice-orb.speaking {
-      background: linear-gradient(135deg, #34C759, #007AFF);
-      animation: orbRipple 1.8s infinite;
-    }
-    .voice-orb.thinking {
-      background: linear-gradient(135deg, #5856D6, #AF52DE);
-      opacity: 0.85;
-    }
-
-    @keyframes orbRipple {
-      0% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.45); }
-      70% { box-shadow: 0 0 0 22px rgba(255, 59, 48, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
-    }
-    @keyframes micPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.35); }
-      50% { box-shadow: 0 0 0 7px rgba(255, 59, 48, 0); }
-    }
-
-    .voice-transcript {
-      width: 100%;
-      background: var(--bg-elevated);
-      border: 1px solid var(--separator);
-      border-radius: 14px;
-      padding: 12px 14px;
-      text-align: left;
-      font-size: 14px;
-      line-height: 1.5;
-      min-height: 76px;
-    }
   </style>
 </head>
 <body>
@@ -1111,19 +971,13 @@
     <header class="ios-header">
       <div class="header-row">
         <div class="header-title-group">
-          <h1 class="header-title" id="headerTitle">ShootCal</h1>
+          <h1 class="header-title" id="headerTitle">Lịch Quay Chụp</h1>
           <button type="button" class="sync-pill" id="syncStatusPill" title="Trạng thái đồng bộ Ekip">
             <span class="sync-dot" id="syncDot"></span>
             <span id="syncPillText">Ngoại tuyến</span>
           </button>
         </div>
         <div class="header-actions">
-          <button type="button" class="icon-btn neutral" id="openVoiceBtn" title="Nói chuyện với Thông (Gemini)" aria-label="Nói chuyện với Gemini bằng giọng nói">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          </button>
-          <button type="button" class="icon-btn ai-sparkle" id="openAiModalBtn" title="Trợ lý Gemini AI" aria-label="Trợ lý Gemini AI">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.2L20 10.3l-5.9 2.1L12 18.6l-2.1-6.2L4 10.3l5.9-2.1L12 2zm6.5 13l1.1 3.2 3.2 1.1-3.2 1.1-1.1 3.2-1.1-3.2-3.2-1.1 3.2-1.1 1.1-3.2z"/></svg>
-          </button>
           <button type="button" class="icon-btn neutral" id="themeToggleBtn" title="Đổi chế độ Sáng/Tối" aria-label="Đổi chế độ Sáng/Tối">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
@@ -1138,7 +992,7 @@
       <!-- TAB 1: CALENDAR -->
       <section id="tab-calendar" class="tab-view active">
         <div class="cal-controls">
-          <div class="cal-seg-wrap">
+          <div style="min-width: 230px; flex: 1; max-width: 300px;">
             <div class="segmented" role="tablist" aria-label="Chế độ xem lịch">
               <button type="button" class="segmented-btn active" data-calmode="month">Tháng</button>
               <button type="button" class="segmented-btn" data-calmode="week">Tuần</button>
@@ -1160,9 +1014,9 @@
         <!-- Payment & Crew Filter Chips -->
         <div class="filter-chips" id="calendarFilters">
           <button type="button" class="chip active" data-payfilter="all">Tất cả</button>
-          <button type="button" class="chip" data-payfilter="unpaid"><span class="chip-dot" style="background:var(--ios-orange)"></span>Chờ TT</button>
-          <button type="button" class="chip" data-payfilter="deposit"><span class="chip-dot" style="background:var(--ios-blue)"></span>Trả 1 phần</button>
-          <button type="button" class="chip" data-payfilter="paid"><span class="chip-dot" style="background:var(--ios-green)"></span>Đã TT</button>
+          <button type="button" class="chip" data-payfilter="unpaid"><span class="chip-dot" style="background:var(--ios-orange)"></span>Chờ thanh toán</button>
+          <button type="button" class="chip" data-payfilter="deposit"><span class="chip-dot" style="background:var(--ios-blue)"></span>Trả 1 phần / Cọc</button>
+          <button type="button" class="chip" data-payfilter="paid"><span class="chip-dot" style="background:var(--ios-green)"></span>Đã thanh toán</button>
         </div>
 
         <div class="calendar-layout" id="calendarLayout">
@@ -1313,34 +1167,6 @@
         </div>
 
         <div class="settings-section">
-          <div class="settings-label">Trợ lý Gemini AI (Lưu riêng trên thiết bị)</div>
-          <div class="settings-group">
-            <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">
-              <div>
-                <label class="form-label" for="geminiApiKeyInput">Gemini API Key (lấy miễn phí tại Google AI Studio)</label>
-                <input type="password" class="form-input" id="geminiApiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
-              </div>
-              <div class="form-row-inline">
-                <div>
-                  <label class="form-label" for="geminiModelSelect">Model Gemini</label>
-                  <select class="form-select" id="geminiModelSelect">
-                    <option value="gemini-flash-latest">gemini-flash-latest (Mặc định)</option>
-                    <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-                  </select>
-                </div>
-                <div style="display:flex; align-items:flex-end;">
-                  <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="saveGeminiBtn" style="width:100%;">Lưu &amp; Kiểm tra</button>
-                </div>
-              </div>
-              <div style="font-size:12px; color:var(--text-secondary); line-height:1.4;">
-                Key chỉ lưu trong bộ nhớ máy bạn, không đẩy lên GitHub hay Firebase. Lấy key tại <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--ios-blue);">Google AI Studio</a>.
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="settings-section">
           <div class="settings-label">Thành viên Ekip</div>
           <div class="settings-group">
             <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:10px;">
@@ -1376,10 +1202,11 @@
             </div>
             <div class="settings-row">
               <div>
-                <div class="settings-row-title">Đặt lại dữ liệu lịch</div>
-                <div class="settings-row-sub">Xóa toàn bộ lịch đang lưu trên thiết bị này</div>
+                <div class="settings-row-title">Dữ liệu mẫu</div>
+                <div class="settings-row-sub">Xóa hết để nhập lịch thật hoặc nạp lại dữ liệu mẫu</div>
               </div>
               <div style="display:flex; gap:6px;">
+                <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="resetSampleBtn">Nạp mẫu</button>
                 <button type="button" class="ios-btn ios-btn-danger ios-btn-sm" id="clearAllBtn">Xóa hết</button>
               </div>
             </div>
@@ -1593,10 +1420,7 @@
           <button type="button" class="segmented-btn" data-msgtype="deliver">Trả file &amp; Tất toán</button>
         </div>
         <div class="template-preview" id="msgTemplatePreview"></div>
-        <div style="display:grid; grid-template-columns:1fr; gap:8px;">
-          <button type="button" class="ios-btn ios-btn-primary" style="width:100%;" id="copyMsgPrimaryBtn">Sao chép nội dung để gửi Zalo / Messenger</button>
-          <button type="button" class="ios-btn ios-btn-secondary" style="width:100%;" id="aiRewriteMsgBtn">✨ Nhờ Gemini viết tự nhiên hơn</button>
-        </div>
+        <button type="button" class="ios-btn ios-btn-primary" style="width:100%;" id="copyMsgPrimaryBtn">Sao chép nội dung để gửi Zalo / Messenger</button>
       </div>
     </div>
   </div>
@@ -1626,109 +1450,6 @@
           </div>
         </div>
         <button type="button" class="ios-btn ios-btn-blue" style="width:100%;" id="confirmPartialPayPrimaryBtn">Lưu &amp; chuyển sang Doanh thu</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: GEMINI AI ASSISTANT -->
-  <div class="modal-backdrop" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
-    <div class="ios-sheet">
-      <div class="sheet-header">
-        <button type="button" class="text-btn" style="color:var(--text-secondary);" id="closeAiModalBtn">Đóng</button>
-        <h3 class="sheet-title" id="aiModalTitle">✨ Trợ lý Gemini AI</h3>
-        <button type="button" class="text-btn" id="aiGoSettingsBtn">Cài Key</button>
-      </div>
-      <div class="sheet-body">
-        <div class="segmented" style="margin-bottom:12px;" id="aiModeSeg">
-          <button type="button" class="segmented-btn active" data-aimode="voice">🎙️ Giọng nói</button>
-          <button type="button" class="segmented-btn" data-aimode="parse">Tạo lịch</button>
-          <button type="button" class="segmented-btn" data-aimode="chat">Chat</button>
-        </div>
-
-        <div id="aiNoKeyBanner" style="display:none; margin-bottom:12px;" class="conflict-banner">
-          <span>🔑</span>
-          <div><strong>Chưa có Gemini API Key.</strong> Hãy bấm <strong>Cài Key</strong> ở góc trên để dán key miễn phí từ Google AI Studio.</div>
-        </div>
-
-        <!-- Mode 0: Direct Voice Conversation & "Hey Thông" -->
-        <div id="aiVoicePane">
-          <div class="voice-stage">
-            <button type="button" class="voice-orb" id="voiceOrbBtn" aria-label="Bấm để nói chuyện với Gemini">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-            </button>
-            <div id="voiceStatusLabel" style="font-size:15px; font-weight:700;">Bấm micro để nói chuyện trực tiếp</div>
-            <div id="voiceSubLabel" style="font-size:12px; color:var(--text-secondary);">VD: "Tuần này mình rảnh hôm nào?", "Doanh thu tháng này bao nhiêu?"</div>
-            <div class="voice-transcript" id="voiceTranscriptBox">
-              <span style="color:var(--text-tertiary);">Nội dung bạn nói và câu trả lời của Gemini sẽ hiện ở đây...</span>
-            </div>
-            <div style="display:flex; gap:8px; width:100%; justify-content:center; flex-wrap:wrap;">
-              <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="replaySpeakBtn" style="display:none;">🔊 Nghe lại câu trả lời</button>
-              <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="stopSpeakBtn" style="display:none;">🔇 Dừng đọc</button>
-            </div>
-          </div>
-
-          <div class="settings-group" style="margin-top:8px;">
-            <div class="settings-row">
-              <div>
-                <div class="settings-row-title" style="font-size:14px;">Gọi nhanh "Hey Thông"</div>
-                <div class="settings-row-sub">Nghe lệnh "Hey Thông" hoặc "Thông ơi" khi app đang mở</div>
-              </div>
-              <button type="button" class="ios-switch" id="wakeWordSwitch" role="switch" aria-checked="false" aria-label="Bật gọi nhanh Hey Thông"></button>
-            </div>
-            <div class="settings-row">
-              <div>
-                <div class="settings-row-title" style="font-size:14px;">Đọc câu trả lời bằng giọng nói</div>
-                <div class="settings-row-sub">Dùng giọng AI tự nhiên của Gemini (tự lùi về giọng máy nếu mất mạng)</div>
-              </div>
-              <button type="button" class="ios-switch on" id="ttsSwitch" role="switch" aria-checked="true" aria-label="Bật đọc giọng nói"></button>
-            </div>
-            <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <label class="form-label" for="geminiVoiceSelect" style="margin:0;">Giọng đọc của Thông</label>
-                <button type="button" class="text-btn" id="testVoiceBtn" style="padding:2px 8px; font-size:12px;">🔊 Nghe thử</button>
-              </div>
-              <select class="form-select" id="geminiVoiceSelect">
-                <option value="Aoede">✨ Aoede — Nữ, ấm áp tự nhiên (Gemini AI)</option>
-                <option value="Zephyr">✨ Zephyr — Nữ, nhẹ nhàng dễ nghe (Gemini AI)</option>
-                <option value="Kore">✨ Kore — Nữ, rõ ràng chuyên nghiệp (Gemini AI)</option>
-                <option value="Puck">✨ Puck — Nam, trẻ trung thân thiện (Gemini AI)</option>
-                <option value="Charon">✨ Charon — Nam, trầm ấm (Gemini AI)</option>
-                <option value="device">📱 Giọng mặc định của iPhone (Offline)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Mode 1: Parse text to schedule -->
-        <div id="aiParsePane" style="display:none;">
-          <div class="form-group">
-            <div class="form-row">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <label class="form-label" for="aiParseInput">Dán tin nhắn hoặc đọc bằng giọng nói</label>
-                <button type="button" class="text-btn" id="aiParseMicBtn" style="padding:2px 8px; font-size:12px;">🎙️ Đọc lịch</button>
-              </div>
-              <textarea class="form-textarea" id="aiParseInput" style="min-height:110px;" placeholder="VD: Chụp kỷ yếu lớp 12A3 trường Nguyễn Duy Hiệu sáng chủ nhật tuần này 7h đến 11h30, giá 6tr5, khách cọc trước 2tr, liên hệ Minh Anh 0905123456"></textarea>
-            </div>
-          </div>
-          <button type="button" class="ios-btn ios-btn-blue" style="width:100%;" id="aiParseRunBtn">✨ Phân tích &amp; Tự điền form lịch</button>
-        </div>
-
-        <!-- Mode 2: Chat about schedule & finance -->
-        <div id="aiChatPane" style="display:none;">
-          <div class="ai-chips" id="aiQuickPrompts">
-            <button type="button" class="chip" data-prompt="Tuần này mình đang có những lịch nào và còn trống buổi nào?">Lịch rảnh tuần này</button>
-            <button type="button" class="chip" data-prompt="Tóm tắt doanh thu đã thu và các job đang chờ thanh toán hiện tại.">Tóm tắt tài chính</button>
-            <button type="button" class="chip" data-prompt="Liệt kê các job đang hậu kỳ và sắp tới hạn trả file.">Kiểm tra hạn trả file</button>
-            <button type="button" class="chip" data-prompt="Gợi ý checklist thiết bị cần chuẩn bị cho job sắp tới gần nhất.">Checklist thiết bị</button>
-          </div>
-          <div class="ai-chat-box" id="aiChatHistory">
-            <div class="ai-bubble model">Chào bạn! Mình có thể tra cứu lịch rảnh, kiểm tra công nợ, hạn trả file hoặc gợi ý chuẩn bị thiết bị dựa trên lịch của bạn. Bạn cần xem gì?</div>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <input type="text" class="form-input" id="aiChatInput" placeholder="Hỏi Gemini về lịch của bạn..." />
-            <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="aiChatSendBtn" style="white-space:nowrap;">Gửi</button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -1851,7 +1572,142 @@
       }
 
       function buildSampleJobs() {
-        return [];
+        const today = toDateStr(new Date());
+        const nowIso = new Date().toISOString();
+        return [
+          {
+            id: 'job_' + Date.now() + '_1',
+            title: 'Kỷ yếu 12A1 — THPT Nguyễn Duy Hiệu',
+            category: 'Kỷ yếu',
+            date: today,
+            startTime: '07:00',
+            endTime: '11:30',
+            client: 'Lớp trưởng Minh Anh',
+            phone: '0905123456',
+            location: 'THPT Nguyễn Duy Hiệu, Điện Bàn',
+            price: 6500000,
+            deposit: 2000000,
+            paymentStatus: 'deposit',
+            expense: 1200000,
+            expenseNote: 'Công thợ phụ (800k) + xăng xe & nước (400k)',
+            stage: 'waiting',
+            deadline: addDays(today, 5),
+            crew: ['Thợ chính', 'Thợ phụ', 'Quay Highlight'],
+            link: 'https://drive.google.com',
+            notes: 'Chụp concept thanh xuân sân trường + quay highlight TikTok 60s. Mang Sony A7IV + 35mm + gimbal.',
+            updatedAt: nowIso
+          },
+          {
+            id: 'job_' + Date.now() + '_2',
+            title: 'Photobooth Khai trương Coffee House',
+            category: 'Photobooth',
+            date: today,
+            startTime: '10:30',
+            endTime: '15:00',
+            client: 'Anh Tuấn (Chủ quán)',
+            phone: '0935777888',
+            location: 'Vĩnh Điện, Điện Bàn',
+            price: 3800000,
+            deposit: 1000000,
+            paymentStatus: 'deposit',
+            expense: 550000,
+            expenseNote: 'Giấy in ảnh nhiệt + 2 đèn LED',
+            stage: 'waiting',
+            deadline: addDays(today, 1),
+            crew: ['Vận hành Photobooth'],
+            link: '',
+            notes: 'Set up máy trước 45 phút, test kết nối máy in và khung ảnh logo quán.',
+            updatedAt: nowIso
+          },
+          {
+            id: 'job_' + Date.now() + '_3',
+            title: 'Quay Recap Sự kiện Hội thảo Doanh nghiệp',
+            category: 'Quay phim',
+            date: addDays(today, -3),
+            startTime: '08:00',
+            endTime: '12:00',
+            client: 'Chị Thảo — VietEvent',
+            phone: '0914222333',
+            location: 'Trung tâm Hội nghị Đà Nẵng',
+            price: 5500000,
+            deposit: 2500000,
+            paymentStatus: 'deposit',
+            expense: 700000,
+            expenseNote: 'Thuê mic không dây + di chuyển',
+            stage: 'editing',
+            deadline: addDays(today, 1),
+            crew: ['Thợ chính', 'Quay Highlight'],
+            link: 'https://drive.google.com',
+            notes: 'Dựng 1 video recap 2 phút + 3 clip dọc Reels. Khách cần gấp trước trưa mai.',
+            updatedAt: nowIso
+          },
+          {
+            id: 'job_' + Date.now() + '_4',
+            title: 'Chụp phóng sự tiệc đính hôn Gia Huy & Ngọc Hân',
+            category: 'Sự kiện',
+            date: addDays(today, 3),
+            startTime: '08:30',
+            endTime: '13:30',
+            client: 'Chú rể Gia Huy',
+            phone: '0988456789',
+            location: 'Hội An, Quảng Nam',
+            price: 4500000,
+            deposit: 0,
+            paymentStatus: 'unpaid',
+            expense: 600000,
+            expenseNote: 'Thợ phụ hỗ trợ đèn flash',
+            stage: 'waiting',
+            deadline: addDays(today, 10),
+            crew: ['Thợ chính', 'Thợ phụ'],
+            link: '',
+            notes: 'Chưa nhận cọc — nhắc khách chuyển cọc 30% trước ngày chụp 2 ngày.',
+            updatedAt: nowIso
+          },
+          {
+            id: 'job_' + Date.now() + '_5',
+            title: 'Bộ ảnh Lookbook Thời trang Thu Đông',
+            category: 'Chụp ảnh',
+            date: addDays(today, -12),
+            startTime: '13:30',
+            endTime: '17:30',
+            client: 'May Boutique',
+            phone: '0977111222',
+            location: 'Studio Hải Châu, Đà Nẵng',
+            price: 4200000,
+            deposit: 4200000,
+            paymentStatus: 'paid',
+            expense: 800000,
+            expenseNote: 'Thuê studio 4 tiếng',
+            stage: 'delivered',
+            deadline: addDays(today, -6),
+            crew: ['Thợ chính'],
+            link: 'https://drive.google.com',
+            notes: 'Đã trả đủ 45 ảnh retouch + toàn bộ file gốc JPG.',
+            updatedAt: nowIso
+          },
+          {
+            id: 'job_' + Date.now() + '_6',
+            title: 'Quay TVC giới thiệu Homestay Phố Cổ',
+            category: 'Quay phim',
+            date: addDays(today, -38),
+            startTime: '06:30',
+            endTime: '16:00',
+            client: 'Chị Lan — An Nhiên Villa',
+            phone: '0905888999',
+            location: 'Cẩm Châu, Hội An',
+            price: 7800000,
+            deposit: 7800000,
+            paymentStatus: 'paid',
+            expense: 1500000,
+            expenseNote: 'Thuê slider + công phụ quay',
+            stage: 'delivered',
+            deadline: addDays(today, -28),
+            crew: ['Thợ chính', 'Quay Highlight'],
+            link: 'https://drive.google.com',
+            notes: 'Đã tất toán đầy đủ.',
+            updatedAt: nowIso
+          }
+        ];
       }
 
       // App State
@@ -1865,14 +1721,6 @@
           roomCode: '',
           firebaseUrl: ''
         },
-        geminiConfig: {
-          apiKey: '',
-          model: 'gemini-flash-latest',
-          voiceName: 'Aoede'
-        },
-        aiMode: 'voice',
-        wakeWordEnabled: false,
-        ttsEnabled: true,
         pendingChanges: 0,
         lastSyncedAt: null,
         // UI ephemeral state
@@ -1903,7 +1751,6 @@
             if (Array.isArray(saved.crewList) && saved.crewList.length) state.crewList = saved.crewList;
             if (typeof saved.darkMode === 'boolean') state.darkMode = saved.darkMode;
             if (saved.syncConfig) state.syncConfig = Object.assign(state.syncConfig, saved.syncConfig);
-            if (saved.geminiConfig) state.geminiConfig = Object.assign(state.geminiConfig, saved.geminiConfig);
             if (typeof saved.pendingChanges === 'number') state.pendingChanges = saved.pendingChanges;
             if (saved.lastSyncedAt) state.lastSyncedAt = saved.lastSyncedAt;
           } else {
@@ -1923,7 +1770,6 @@
             crewList: state.crewList,
             darkMode: state.darkMode,
             syncConfig: state.syncConfig,
-            geminiConfig: state.geminiConfig,
             pendingChanges: state.pendingChanges,
             lastSyncedAt: state.lastSyncedAt
           }));
@@ -2140,12 +1986,10 @@
           const firstDay = new Date(state.viewYear, state.viewMonth, 1);
           let startOffset = firstDay.getDay() - 1; // Monday = 0
           if (startOffset < 0) startOffset = 6;
-          const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
-          const totalCells = (startOffset + daysInMonth) <= 35 ? 35 : 42;
 
           const startDate = new Date(state.viewYear, state.viewMonth, 1 - startOffset);
 
-          for (let i = 0; i < totalCells; i++) {
+          for (let i = 0; i < 42; i++) {
             const d = new Date(startDate);
             d.setDate(startDate.getDate() + i);
             const dStr = toDateStr(d);
@@ -2739,10 +2583,6 @@
         document.getElementById('syncMemberName').value = state.syncConfig.memberName || '';
         document.getElementById('syncRoomCode').value = state.syncConfig.roomCode || '';
         document.getElementById('syncFirebaseUrl').value = state.syncConfig.firebaseUrl || '';
-        document.getElementById('geminiApiKeyInput').value = state.geminiConfig.apiKey || '';
-        document.getElementById('geminiModelSelect').value = state.geminiConfig.model || 'gemini-flash-latest';
-        const vSel = document.getElementById('geminiVoiceSelect');
-        if (vSel) vSel.value = state.geminiConfig.voiceName || 'Aoede';
 
         const wrap = document.getElementById('crewManageList');
         wrap.innerHTML = '';
@@ -3095,769 +2935,6 @@
         document.body.removeChild(ta);
       }
 
-      // Gemini API Helper (direct REST call using user's local API key)
-      async function callGeminiAPI(promptText, expectJson) {
-        const apiKey = (state.geminiConfig.apiKey || '').trim();
-        if (!apiKey) {
-          throw new Error('Chưa nhập Gemini API Key trong tab Ekip.');
-        }
-        if (!navigator.onLine) {
-          throw new Error('Cần có kết nối mạng để dùng trợ lý Gemini.');
-        }
-        const model = (state.geminiConfig.model || 'gemini-flash-latest').trim();
-        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
-
-        const body = {
-          contents: [{ parts: [{ text: promptText }] }]
-        };
-        if (expectJson) {
-          body.generationConfig = { responseMimeType: 'application/json' };
-        }
-
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          body: JSON.stringify(body)
-        });
-
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const errMsg = (data && data.error && data.error.message) ? data.error.message : ('Lỗi HTTP ' + res.status);
-          throw new Error(errMsg);
-        }
-        const text = data && data.candidates && data.candidates[0] &&
-          data.candidates[0].content && data.candidates[0].content.parts &&
-          data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
-        if (!text) throw new Error('Gemini không trả về nội dung.');
-        return text;
-      }
-
-      function openAiModal(mode) {
-        if (mode) state.aiMode = mode;
-        document.querySelectorAll('#aiModeSeg .segmented-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.aimode === state.aiMode);
-        });
-        document.getElementById('aiVoicePane').style.display = state.aiMode === 'voice' ? 'block' : 'none';
-        document.getElementById('aiParsePane').style.display = state.aiMode === 'parse' ? 'block' : 'none';
-        document.getElementById('aiChatPane').style.display = state.aiMode === 'chat' ? 'block' : 'none';
-        document.getElementById('aiNoKeyBanner').style.display = (state.geminiConfig.apiKey || '').trim() ? 'none' : 'flex';
-        document.getElementById('aiModal').classList.add('open');
-      }
-
-      async function handleAiParseSchedule() {
-        const input = document.getElementById('aiParseInput').value.trim();
-        if (!input) {
-          showToast('Hãy dán tin nhắn hoặc mô tả lịch trước nhé');
-          return;
-        }
-        const btn = document.getElementById('aiParseRunBtn');
-        const oldText = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = 'Đang phân tích bằng Gemini...';
-
-        try {
-          const todayStr = toDateStr(new Date());
-          const todayDow = WEEKDAYS_VI[new Date().getDay()];
-          const prompt = [
-            'Hôm nay là ' + todayDow + ', ngày ' + todayStr + ' (định dạng YYYY-MM-DD).',
-            'Hãy trích xuất thông tin lịch quay phim / chụp ảnh từ đoạn văn sau và trả về DUY NHẤT một JSON object với các trường:',
-            '- title (string): tên ngắn gọn của job',
-            '- category (string): chọn 1 trong ["Chụp ảnh","Quay phim","Kỷ yếu","Sự kiện","Photobooth","Khác"]',
-            '- date (string): YYYY-MM-DD (suy luận chính xác từ ngày hôm nay nếu ghi "ngày mai", "chủ nhật tuần này"...)',
-            '- startTime (string): HH:MM (24h, mặc định "08:00")',
-            '- endTime (string): HH:MM (24h, mặc định "11:30")',
-            '- client (string): tên khách hàng',
-            '- phone (string): số điện thoại (chỉ chữ số)',
-            '- location (string): địa điểm',
-            '- price (number): tổng giá bằng số VNĐ (VD: 6tr5 -> 6500000)',
-            '- deposit (number): số tiền đã cọc/trả trước bằng số VNĐ (0 nếu chưa cọc)',
-            '- paymentStatus (string): "paid" nếu đã trả đủ, "deposit" nếu đã cọc/trả 1 phần, "unpaid" nếu chưa trả/chờ thanh toán',
-            '- notes (string): ghi chú bổ sung',
-            '',
-            'Đoạn văn cần tách:',
-            input
-          ].join('\n');
-
-          const raw = await callGeminiAPI(prompt, true);
-          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-          const parsed = JSON.parse(cleaned);
-
-          document.getElementById('aiModal').classList.remove('open');
-          openJobForm(null, parsed.date || state.selectedDate);
-
-          if (parsed.title) document.getElementById('fTitle').value = parsed.title;
-          if (parsed.category && CATEGORY_COLORS[parsed.category]) document.getElementById('fCategory').value = parsed.category;
-          if (parsed.date) {
-            document.getElementById('fDate').value = parsed.date;
-            document.getElementById('fDeadline').value = addDays(parsed.date, 5);
-          }
-          if (parsed.startTime) document.getElementById('fStart').value = parsed.startTime;
-          if (parsed.endTime) document.getElementById('fEnd').value = parsed.endTime;
-          if (parsed.client) document.getElementById('fClient').value = parsed.client;
-          if (parsed.phone) document.getElementById('fPhone').value = parsed.phone;
-          if (parsed.location) document.getElementById('fLocation').value = parsed.location;
-          if (typeof parsed.price === 'number' && parsed.price > 0) document.getElementById('fPrice').value = parsed.price;
-          if (['unpaid', 'deposit', 'paid'].includes(parsed.paymentStatus)) {
-            document.getElementById('fPaymentStatus').value = parsed.paymentStatus;
-          }
-          if (typeof parsed.deposit === 'number' && parsed.deposit > 0) {
-            document.getElementById('fDeposit').value = parsed.deposit;
-          }
-          if (parsed.notes) document.getElementById('fNotes').value = parsed.notes;
-
-          updateFormFinancePreview();
-          checkFormConflict();
-          showToast('Gemini đã điền sẵn form — bạn kiểm tra rồi bấm Lưu nhé!');
-        } catch (err) {
-          showToast('Lỗi Gemini: ' + err.message);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = oldText;
-        }
-      }
-
-      async function handleAiChatSend(overrideQuestion) {
-        const inputEl = document.getElementById('aiChatInput');
-        const question = (overrideQuestion || inputEl.value).trim();
-        if (!question) return;
-        inputEl.value = '';
-
-        const chatBox = document.getElementById('aiChatHistory');
-        const userBubble = document.createElement('div');
-        userBubble.className = 'ai-bubble user';
-        userBubble.textContent = question;
-        chatBox.appendChild(userBubble);
-
-        const botBubble = document.createElement('div');
-        botBubble.className = 'ai-bubble model';
-        botBubble.textContent = 'Đang suy nghĩ...';
-        chatBox.appendChild(botBubble);
-        chatBox.scrollTop = chatBox.scrollHeight;
-
-        try {
-          const todayStr = toDateStr(new Date());
-          const todayDow = WEEKDAYS_VI[new Date().getDay()];
-          const compactJobs = state.jobs.map(j => ({
-            title: j.title,
-            category: j.category,
-            date: j.date,
-            time: j.startTime + '-' + j.endTime,
-            client: j.client,
-            location: j.location,
-            price: j.price,
-            collected: getCollectedAmount(j),
-            remaining: getRemainingAmount(j),
-            paymentStatus: PAY_LABELS[j.paymentStatus],
-            stage: STAGE_LABELS[j.stage],
-            deadline: j.deadline,
-            crew: j.crew
-          }));
-
-          const prompt = [
-            'Bạn là trợ lý quản lý lịch quay phim chụp ảnh (ShootCal). Trả lời ngắn gọn, rõ ràng bằng tiếng Việt (không dùng markdown phức tạp).',
-            'Hôm nay là ' + todayDow + ', ngày ' + todayStr + '.',
-            'Danh sách lịch hiện có (JSON): ' + JSON.stringify(compactJobs),
-            '',
-            'Câu hỏi của người dùng: ' + question
-          ].join('\n');
-
-          const reply = await callGeminiAPI(prompt, false);
-          botBubble.textContent = reply.trim();
-        } catch (err) {
-          botBubble.textContent = 'Không thể gọi Gemini: ' + err.message;
-        }
-        chatBox.scrollTop = chatBox.scrollHeight;
-      }
-
-      async function handleAiRewriteMessage() {
-        const job = state.jobs.find(j => j.id === state.msgJobId);
-        if (!job) return;
-        const btn = document.getElementById('aiRewriteMsgBtn');
-        const oldText = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = 'Gemini đang viết lại...';
-        try {
-          const baseMsg = document.getElementById('msgTemplatePreview').textContent;
-          const prompt = [
-            'Hãy viết lại tin nhắn Zalo gửi khách hàng quay phim/chụp ảnh dưới đây sao cho thân thiện, lịch sự, chuyên nghiệp, ngắn gọn bằng tiếng Việt (giữ nguyên mọi con số tiền, ngày giờ, địa điểm, link):',
-            '',
-            baseMsg
-          ].join('\n');
-          const rewritten = await callGeminiAPI(prompt, false);
-          document.getElementById('msgTemplatePreview').textContent = rewritten.trim();
-          showToast('Đã viết lại tin nhắn bằng Gemini!');
-        } catch (err) {
-          showToast('Lỗi Gemini: ' + err.message);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = oldText;
-        }
-      }
-
-      // Voice Assistant Engine: Direct Mic + "Hey Thông" Wake Word + Vietnamese TTS
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-      let activeRec = null;
-      let wakeRec = null;
-      let voiceState = 'idle'; // idle | listening | thinking | speaking
-      let lastVoiceReply = '';
-      let lastAudioUrl = null;
-      let lastAudioVoice = '';
-      let cachedViVoice = null;
-      const ttsAudio = new Audio();
-      ttsAudio.playsInline = true;
-      ttsAudio.preload = 'auto';
-      let audioUnlocked = false;
-
-      // Tiny silent WAV (44 bytes + 2 bytes silence) to unlock iOS Safari <audio> inside user tap
-      const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-
-      function loadVietnameseVoice() {
-        try {
-          if (!window.speechSynthesis) return;
-          const voices = window.speechSynthesis.getVoices() || [];
-          cachedViVoice =
-            voices.find(v => (v.lang || '').toLowerCase() === 'vi-vn' && /enhanced|premium|siri/i.test(v.name || '')) ||
-            voices.find(v => (v.lang || '').toLowerCase() === 'vi-vn') ||
-            voices.find(v => (v.lang || '').toLowerCase().startsWith('vi')) ||
-            null;
-        } catch (e) {}
-      }
-      if (window.speechSynthesis) {
-        loadVietnameseVoice();
-        if ('onvoiceschanged' in window.speechSynthesis) {
-          window.speechSynthesis.onvoiceschanged = loadVietnameseVoice;
-        }
-      }
-
-      // Only unlock <audio> on playback buttons (never during mic start, so iOS mic is never blocked)
-      function unlockIosAudioOnly() {
-        try {
-          if (audioUnlocked) return;
-          const dummy = new Audio(SILENT_WAV_URI);
-          dummy.playsInline = true;
-          dummy.volume = 0.01;
-          const p = dummy.play();
-          if (p && p.then) {
-            p.then(() => {
-              dummy.pause();
-              audioUnlocked = true;
-            }).catch(() => {});
-          }
-        } catch (e) {}
-      }
-
-      function pcmBase64ToWavUrl(base64Pcm, sampleRate) {
-        const bin = atob(base64Pcm);
-        const pcmLen = bin.length;
-        const buf = new ArrayBuffer(44 + pcmLen);
-        const view = new DataView(buf);
-        const writeStr = (off, str) => {
-          for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
-        };
-        const sr = sampleRate || 24000;
-        writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + pcmLen, true);
-        writeStr(8, 'WAVE');
-        writeStr(12, 'fmt ');
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true); // PCM
-        view.setUint16(22, 1, true); // mono
-        view.setUint32(24, sr, true);
-        view.setUint32(28, sr * 2, true);
-        view.setUint16(32, 2, true);
-        view.setUint16(34, 16, true);
-        writeStr(36, 'data');
-        view.setUint32(40, pcmLen, true);
-        const bytes = new Uint8Array(buf, 44);
-        for (let i = 0; i < pcmLen; i++) bytes[i] = bin.charCodeAt(i);
-        return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-      }
-
-      async function fetchGeminiTtsUrl(text, voiceName) {
-        const apiKey = (state.geminiConfig.apiKey || '').trim();
-        if (!apiKey || !navigator.onLine) throw new Error('offline');
-
-        const ttsModels = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
-        const body = {
-          contents: [{ parts: [{ text: 'Đọc tự nhiên, thân thiện bằng tiếng Việt: ' + text }] }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: voiceName || 'Aoede' }
-              }
-            }
-          }
-        };
-
-        let lastErr = null;
-        for (const m of ttsModels) {
-          try {
-            const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent';
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-goog-api-key': apiKey
-              },
-              body: JSON.stringify(body)
-            });
-            if (!res.ok) {
-              lastErr = new Error('HTTP ' + res.status);
-              continue;
-            }
-            const data = await res.json();
-            const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-            const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
-            if (!audioPart) continue;
-
-            const mime = (audioPart.inlineData.mimeType || '').toLowerCase();
-            const b64 = audioPart.inlineData.data;
-            if (mime.includes('wav') || mime.includes('mpeg') || mime.includes('mp3') || mime.includes('ogg')) {
-              return 'data:' + audioPart.inlineData.mimeType + ';base64,' + b64;
-            }
-            const rateMatch = mime.match(/rate=(\d+)/);
-            const rate = rateMatch ? Number(rateMatch[1]) : 24000;
-            return pcmBase64ToWavUrl(b64, rate);
-          } catch (e) {
-            lastErr = e;
-          }
-        }
-        throw lastErr || new Error('TTS unavailable');
-      }
-
-      function playWakeChime() {
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
-          const now = ctx.currentTime;
-          [587.33, 880].forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-            gain.gain.setValueAtTime(0.001, now + idx * 0.09);
-            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.09 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.22);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + idx * 0.09);
-            osc.stop(now + idx * 0.09 + 0.24);
-          });
-        } catch (e) {}
-      }
-
-      function setVoiceUi(nextState, statusText, subText) {
-        voiceState = nextState;
-        const orb = document.getElementById('voiceOrbBtn');
-        const label = document.getElementById('voiceStatusLabel');
-        const sub = document.getElementById('voiceSubLabel');
-        const stopBtn = document.getElementById('stopSpeakBtn');
-        if (!orb) return;
-        orb.className = 'voice-orb' + (nextState !== 'idle' ? ' ' + nextState : '');
-        if (statusText) label.textContent = statusText;
-        if (subText !== undefined) sub.textContent = subText;
-        stopBtn.style.display = nextState === 'speaking' ? 'inline-flex' : 'none';
-      }
-
-      function stopSpeaking() {
-        try {
-          ttsAudio.onended = null;
-          ttsAudio.onerror = null;
-          ttsAudio.pause();
-          ttsAudio.removeAttribute('src');
-          ttsAudio.load();
-        } catch (e) {}
-        try {
-          if (window.speechSynthesis) window.speechSynthesis.cancel();
-        } catch (e) {}
-        if (voiceState === 'speaking') {
-          setVoiceUi('idle', 'Bấm micro để nói tiếp', 'Hoặc gọi "Hey Thông" khi bật chế độ nghe lệnh');
-        }
-      }
-
-      function splitForIosSpeech(text) {
-        const clean = String(text || '').replace(/\s+/g, ' ').trim();
-        if (!clean) return [];
-        const parts = clean.match(/[^.!?\n]+[.!?]?/g) || [clean];
-        const chunks = [];
-        let buf = '';
-        for (const p of parts) {
-          const piece = p.trim();
-          if (!piece) continue;
-          if ((buf + ' ' + piece).length > 160 && buf) {
-            chunks.push(buf.trim());
-            buf = piece;
-          } else {
-            buf = buf ? (buf + ' ' + piece) : piece;
-          }
-        }
-        if (buf.trim()) chunks.push(buf.trim());
-        return chunks;
-      }
-
-      function speakWithDeviceFallback(text, onDone) {
-        if (!window.speechSynthesis) {
-          setVoiceUi('idle', 'Bấm micro để nói tiếp', '');
-          if (onDone) onDone();
-          return;
-        }
-        setTimeout(() => {
-          try {
-            loadVietnameseVoice();
-            window.speechSynthesis.cancel();
-            const chunks = splitForIosSpeech(text);
-            if (!chunks.length) { if (onDone) onDone(); return; }
-            setVoiceUi('speaking', 'Thông đang trả lời (giọng máy)...', 'Bấm "Dừng đọc" để ngắt');
-            let idx = 0;
-            function speakNext() {
-              if (idx >= chunks.length || voiceState !== 'speaking') {
-                setVoiceUi('idle', 'Bấm micro để nói tiếp', 'Hoặc bấm "Nghe lại câu trả lời" bên dưới');
-                if (onDone) onDone();
-                return;
-              }
-              const utter = new SpeechSynthesisUtterance(chunks[idx]);
-              utter.lang = 'vi-VN';
-              utter.volume = 1;
-              utter.rate = 1.0;
-              if (cachedViVoice) utter.voice = cachedViVoice;
-              utter.onend = () => { idx += 1; speakNext(); };
-              utter.onerror = () => {
-                setVoiceUi('idle', 'Bấm "Nghe lại câu trả lời" để phát tiếng', 'Kiểm tra nút gạt im lặng bên hông iPhone');
-                if (onDone) onDone();
-              };
-              window.speechSynthesis.speak(utter);
-              window.speechSynthesis.resume();
-            }
-            speakNext();
-          } catch (e) {
-            setVoiceUi('idle', 'Bấm "Nghe lại câu trả lời" để phát tiếng', '');
-            if (onDone) onDone();
-          }
-        }, 160);
-      }
-
-      async function speakVietnamese(text, onDone, isReplay) {
-        const cleanText = String(text || '').trim();
-        if (cleanText !== lastVoiceReply) {
-          if (lastAudioUrl && lastAudioUrl.startsWith('blob:')) {
-            try { URL.revokeObjectURL(lastAudioUrl); } catch (e) {}
-          }
-          lastAudioUrl = null;
-          lastVoiceReply = cleanText;
-        }
-        const replayBtn = document.getElementById('replaySpeakBtn');
-        if (replayBtn) replayBtn.style.display = cleanText ? 'inline-flex' : 'none';
-
-        if (!state.ttsEnabled || !cleanText) {
-          if (onDone) onDone();
-          return;
-        }
-
-        const voiceChoice = state.geminiConfig.voiceName || 'Aoede';
-        if (voiceChoice === 'device' || !(state.geminiConfig.apiKey || '').trim() || !navigator.onLine) {
-          speakWithDeviceFallback(cleanText, onDone);
-          return;
-        }
-
-        try {
-          let audioUrl = (isReplay && lastAudioUrl && lastAudioVoice === voiceChoice) ? lastAudioUrl : null;
-          if (!audioUrl) {
-            setVoiceUi('thinking', 'Đang tạo giọng nói ' + voiceChoice + '...', 'Giọng tự nhiên từ Gemini AI');
-            audioUrl = await fetchGeminiTtsUrl(cleanText, voiceChoice);
-            if (lastAudioUrl && lastAudioUrl.startsWith('blob:') && lastAudioUrl !== audioUrl) {
-              try { URL.revokeObjectURL(lastAudioUrl); } catch (e) {}
-            }
-            lastAudioUrl = audioUrl;
-            lastAudioVoice = voiceChoice;
-          }
-
-          setVoiceUi('speaking', 'Thông đang trả lời (' + voiceChoice + ')...', 'Bấm "Dừng đọc" hoặc micro để ngắt');
-          ttsAudio.src = audioUrl;
-          ttsAudio.volume = 1;
-          ttsAudio.onended = () => {
-            setVoiceUi('idle', 'Bấm micro để nói tiếp', 'Hoặc bấm "Nghe lại câu trả lời" bên dưới');
-            if (onDone) onDone();
-          };
-          ttsAudio.onerror = () => {
-            speakWithDeviceFallback(cleanText, onDone);
-          };
-          await ttsAudio.play();
-        } catch (err) {
-          if (err && (err.name === 'NotAllowedError' || /notallowed|interact/i.test(String(err.message || '')))) {
-            setVoiceUi('idle', 'Bấm "🔊 Nghe lại câu trả lời" để phát giọng AI', 'Safari iOS yêu cầu chạm 1 lần để phát âm thanh');
-            if (onDone) onDone();
-          } else {
-            speakWithDeviceFallback(cleanText, onDone);
-          }
-        }
-      }
-
-      function buildScheduleContextPrompt(userQuery) {
-        const todayStr = toDateStr(new Date());
-        const todayDow = WEEKDAYS_VI[new Date().getDay()];
-        const compactJobs = state.jobs.map(j => ({
-          title: j.title,
-          category: j.category,
-          date: j.date,
-          time: j.startTime + '-' + j.endTime,
-          client: j.client,
-          location: j.location,
-          price: j.price,
-          collected: getCollectedAmount(j),
-          remaining: getRemainingAmount(j),
-          paymentStatus: PAY_LABELS[j.paymentStatus],
-          stage: STAGE_LABELS[j.stage],
-          deadline: j.deadline,
-          crew: j.crew
-        }));
-        return [
-          'Bạn là trợ lý giọng nói tên "Thông" trong app lịch quay chụp ShootCal.',
-          'Trả lời tự nhiên, ngắn gọn, dễ nghe khi đọc thành tiếng bằng tiếng Việt (không dùng ký hiệu markdown như ** hay dấu gạch đầu dòng phức tạp).',
-          'Hôm nay là ' + todayDow + ', ngày ' + todayStr + '.',
-          'Danh sách lịch hiện tại (JSON): ' + JSON.stringify(compactJobs),
-          '',
-          'Người dùng hỏi bằng giọng nói: ' + userQuery
-        ].join('\n');
-      }
-
-      async function askGeminiByVoice(spokenText) {
-        const box = document.getElementById('voiceTranscriptBox');
-        const cleaned = (spokenText || '').trim();
-        if (!cleaned) {
-          setVoiceUi('idle', 'Chưa nghe rõ, bạn thử lại nhé', '');
-          return;
-        }
-
-        // Check if user wants to create a schedule by voice
-        const lower = cleaned.toLowerCase();
-        if (lower.startsWith('tạo lịch') || lower.startsWith('thêm lịch') || lower.includes('ghi lịch mới')) {
-          document.getElementById('aiParseInput').value = cleaned;
-          openAiModal('parse');
-          handleAiParseSchedule();
-          return;
-        }
-
-        box.innerHTML =
-          '<div style="margin-bottom:6px;"><strong>Bạn:</strong> ' + escapeHtml(cleaned) + '</div>' +
-          '<div style="color:var(--text-secondary);"><strong>Thông:</strong> Đang tra cứu...</div>';
-        setVoiceUi('thinking', 'Thông đang tra cứu lịch...', '');
-
-        try {
-          const reply = await callGeminiAPI(buildScheduleContextPrompt(cleaned), false);
-          const cleanReply = reply.replace(/[*#_`]/g, '').trim();
-          box.innerHTML =
-            '<div style="margin-bottom:8px;"><strong>Bạn:</strong> ' + escapeHtml(cleaned) + '</div>' +
-            '<div><strong>Thông:</strong> ' + escapeHtml(cleanReply) + '</div>';
-          speakVietnamese(cleanReply, () => {
-            if (state.wakeWordEnabled) startWakeWordListener();
-          });
-        } catch (err) {
-          box.innerHTML =
-            '<div style="margin-bottom:8px;"><strong>Bạn:</strong> ' + escapeHtml(cleaned) + '</div>' +
-            '<div style="color:var(--ios-red);"><strong>Lỗi:</strong> ' + escapeHtml(err.message) + '</div>';
-          setVoiceUi('idle', 'Không thể kết nối Gemini', 'Kiểm tra API Key trong tab Ekip hoặc kết nối mạng');
-          if (state.wakeWordEnabled) startWakeWordListener();
-        }
-      }
-
-      function startDirectVoiceCapture() {
-        if (!SpeechRec) {
-          showToast('Trình duyệt này chưa hỗ trợ nhận diện giọng nói Web Speech');
-          return;
-        }
-        stopSpeaking();
-        stopWakeWordListener(false);
-
-        if (activeRec) {
-          try { activeRec.abort(); } catch (e) {}
-          activeRec = null;
-        }
-
-        const rec = new SpeechRec();
-        rec.lang = 'vi-VN';
-        rec.interimResults = true;
-        rec.continuous = false;
-        activeRec = rec;
-
-        let finalTranscript = '';
-        const box = document.getElementById('voiceTranscriptBox');
-
-        rec.onstart = () => {
-          setVoiceUi('listening', '🔴 Đang nghe bạn nói...', 'Hãy nói ngay bây giờ, nói xong dừng 1 giây');
-        };
-
-        rec.onresult = (event) => {
-          let interim = '';
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const t = event.results[i][0].transcript;
-            if (event.results[i].isFinal) finalTranscript += t;
-            else interim += t;
-          }
-          const preview = (finalTranscript + ' ' + interim).trim();
-          if (preview) {
-            box.innerHTML = '<div><strong>Bạn:</strong> ' + escapeHtml(preview) + '</div>';
-          }
-        };
-
-        rec.onerror = (e) => {
-          activeRec = null;
-          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-            setVoiceUi('idle', 'Chưa cấp quyền Micro', 'Vào Cài đặt → Safari → Micrô → Cho phép');
-          } else if (e.error === 'audio-capture') {
-            setVoiceUi('idle', 'Không truy cập được Micro', 'Kiểm tra xem app khác có đang dùng mic không');
-          } else if (e.error !== 'aborted') {
-            setVoiceUi('idle', 'Bấm micro để thử lại', 'Chưa nhận được giọng nói (' + (e.error || 'timeout') + ')');
-          }
-          if (state.wakeWordEnabled) startWakeWordListener();
-        };
-
-        rec.onend = () => {
-          activeRec = null;
-          const text = finalTranscript.trim();
-          if (text) {
-            askGeminiByVoice(text);
-          } else if (voiceState === 'listening') {
-            setVoiceUi('idle', 'Bấm micro để nói chuyện trực tiếp', 'Không phát hiện giọng nói');
-            if (state.wakeWordEnabled) startWakeWordListener();
-          }
-        };
-
-        try {
-          rec.start();
-        } catch (err) {
-          showToast('Không thể bật Micro: ' + err.message);
-        }
-      }
-
-      function extractWakeCommand(transcript) {
-        const lower = (transcript || '').toLowerCase().trim();
-        const triggers = ['hey thông', 'hây thông', 'ê thông', 'này thông', 'thông ơi', 'hey thong', 'thong oi'];
-        for (const trig of triggers) {
-          const idx = lower.indexOf(trig);
-          if (idx !== -1) {
-            return transcript.slice(idx + trig.length).replace(/^[\s,.:!?-]+/, '').trim();
-          }
-        }
-        return null;
-      }
-
-      function updateWakeUi() {
-        const sw = document.getElementById('wakeWordSwitch');
-        const hdrBtn = document.getElementById('openVoiceBtn');
-        if (sw) {
-          sw.classList.toggle('on', state.wakeWordEnabled);
-          sw.setAttribute('aria-checked', String(state.wakeWordEnabled));
-        }
-        if (hdrBtn) {
-          hdrBtn.classList.toggle('voice-active', state.wakeWordEnabled);
-        }
-      }
-
-      function stopWakeWordListener(disableFlag) {
-        if (disableFlag) {
-          state.wakeWordEnabled = false;
-          updateWakeUi();
-        }
-        if (wakeRec) {
-          try { wakeRec.onend = null; wakeRec.abort(); } catch (e) {}
-          wakeRec = null;
-        }
-      }
-
-      function startWakeWordListener() {
-        if (!state.wakeWordEnabled) return;
-        if (!SpeechRec) {
-          state.wakeWordEnabled = false;
-          updateWakeUi();
-          showToast('Trình duyệt chưa hỗ trợ nghe lệnh "Hey Thông"');
-          return;
-        }
-        if (activeRec || voiceState === 'listening' || voiceState === 'speaking') return;
-        if (wakeRec) {
-          try { wakeRec.onend = null; wakeRec.abort(); } catch (e) {}
-          wakeRec = null;
-        }
-
-        const rec = new SpeechRec();
-        rec.lang = 'vi-VN';
-        rec.interimResults = true;
-        rec.continuous = true;
-        wakeRec = rec;
-
-        rec.onresult = (event) => {
-          let latest = '';
-          let isFinal = false;
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            latest += event.results[i][0].transcript;
-            if (event.results[i].isFinal) isFinal = true;
-          }
-          const cmd = extractWakeCommand(latest);
-          if (cmd !== null) {
-            // Heard "Hey Thông"!
-            if (cmd.length >= 4 && isFinal) {
-              stopWakeWordListener(false);
-              playWakeChime();
-              openAiModal('voice');
-              askGeminiByVoice(cmd);
-            } else if (cmd.length === 0 && isFinal) {
-              stopWakeWordListener(false);
-              openAiModal('voice');
-              startDirectVoiceCapture();
-            }
-          }
-        };
-
-        rec.onerror = (e) => {
-          if (e.error === 'not-allowed') {
-            stopWakeWordListener(true);
-            showToast('Hãy cấp quyền Micro để dùng lệnh "Hey Thông"');
-          }
-        };
-
-        rec.onend = () => {
-          wakeRec = null;
-          if (state.wakeWordEnabled && voiceState === 'idle' && !activeRec) {
-            setTimeout(() => startWakeWordListener(), 400);
-          }
-        };
-
-        try {
-          rec.start();
-        } catch (e) {}
-      }
-
-      function startParseDictation() {
-        if (!SpeechRec) {
-          showToast('Trình duyệt chưa hỗ trợ nhập bằng giọng nói');
-          return;
-        }
-        stopWakeWordListener(false);
-        const btn = document.getElementById('aiParseMicBtn');
-        const oldTxt = btn.textContent;
-        const rec = new SpeechRec();
-        rec.lang = 'vi-VN';
-        rec.interimResults = false;
-        rec.continuous = false;
-        btn.textContent = '🔴 Đang nghe...';
-        rec.onresult = (event) => {
-          const t = event.results[0][0].transcript;
-          const area = document.getElementById('aiParseInput');
-          area.value = (area.value ? area.value + ' ' : '') + t;
-          showToast('Đã ghi nhận giọng nói!');
-        };
-        rec.onerror = () => { btn.textContent = oldTxt; };
-        rec.onend = () => {
-          btn.textContent = oldTxt;
-          if (state.wakeWordEnabled) startWakeWordListener();
-        };
-        try { rec.start(); } catch (e) { btn.textContent = oldTxt; }
-      }
-
       // Render Everything
       function renderAll() {
         applyTheme();
@@ -3872,11 +2949,11 @@
       function switchTab(tabName) {
         state.activeTab = tabName;
         const titles = {
-          calendar: 'ShootCal',
-          workflow: 'Hậu kỳ',
-          pending: 'Chờ TT',
+          calendar: 'Lịch Quay Chụp',
+          workflow: 'Tiến độ Hậu kỳ',
+          pending: 'Chờ thanh toán',
           finance: 'Doanh thu',
-          settings: 'Ekip'
+          settings: 'Ekip & Đồng bộ'
         };
         document.getElementById('headerTitle').textContent = titles[tabName] || 'ShootCal';
         document.querySelectorAll('.tab-view').forEach(sec => sec.classList.remove('active'));
@@ -4068,108 +3145,8 @@
           if (cb) cb();
         });
 
-        // Gemini AI Modal, Voice & Settings events
-        document.getElementById('openAiModalBtn').addEventListener('click', () => openAiModal());
-        document.getElementById('openVoiceBtn').addEventListener('click', () => {
-          stopSpeaking();
-          openAiModal('voice');
-          setTimeout(() => startDirectVoiceCapture(), 80);
-        });
-        document.getElementById('voiceOrbBtn').addEventListener('click', () => {
-          if (voiceState === 'listening' && activeRec) {
-            try { activeRec.stop(); } catch (e) {}
-          } else if (voiceState === 'speaking') {
-            stopSpeaking();
-          } else {
-            stopSpeaking();
-            setTimeout(() => startDirectVoiceCapture(), 80);
-          }
-        });
-        document.getElementById('stopSpeakBtn').addEventListener('click', stopSpeaking);
-        document.getElementById('replaySpeakBtn').addEventListener('click', () => {
-          unlockIosAudioOnly();
-          if (lastVoiceReply) {
-            state.ttsEnabled = true;
-            const sw = document.getElementById('ttsSwitch');
-            sw.classList.add('on');
-            sw.setAttribute('aria-checked', 'true');
-            speakVietnamese(lastVoiceReply, null, true);
-          }
-        });
-        document.getElementById('geminiVoiceSelect').addEventListener('change', (e) => {
-          state.geminiConfig.voiceName = e.target.value;
-          persistState(false);
-          showToast('Đã đổi giọng sang: ' + e.target.value);
-        });
-        document.getElementById('testVoiceBtn').addEventListener('click', () => {
-          unlockIosAudioOnly();
-          state.ttsEnabled = true;
-          const sw = document.getElementById('ttsSwitch');
-          sw.classList.add('on');
-          sw.setAttribute('aria-checked', 'true');
-          speakVietnamese('Chào bạn, mình là Thông, trợ lý lịch quay chụp của bạn. Hôm nay bạn cần kiểm tra lịch nào?', null, false);
-        });
-        document.getElementById('wakeWordSwitch').addEventListener('click', () => {
-          if (state.wakeWordEnabled) {
-            stopWakeWordListener(true);
-            showToast('Đã tắt nghe lệnh "Hey Thông"');
-          } else {
-            state.wakeWordEnabled = true;
-            updateWakeUi();
-            startWakeWordListener();
-            showToast('Đang nghe lệnh "Hey Thông" khi app mở');
-          }
-        });
-        document.getElementById('ttsSwitch').addEventListener('click', () => {
-          state.ttsEnabled = !state.ttsEnabled;
-          const sw = document.getElementById('ttsSwitch');
-          sw.classList.toggle('on', state.ttsEnabled);
-          sw.setAttribute('aria-checked', String(state.ttsEnabled));
-          if (!state.ttsEnabled) stopSpeaking();
-        });
-        document.getElementById('aiParseMicBtn').addEventListener('click', startParseDictation);
-        document.getElementById('closeAiModalBtn').addEventListener('click', () => {
-          document.getElementById('aiModal').classList.remove('open');
-        });
-        document.getElementById('aiGoSettingsBtn').addEventListener('click', () => {
-          document.getElementById('aiModal').classList.remove('open');
-          switchTab('settings');
-        });
-        document.querySelectorAll('#aiModeSeg .segmented-btn').forEach(btn => {
-          btn.addEventListener('click', () => openAiModal(btn.dataset.aimode));
-        });
-        document.getElementById('aiParseRunBtn').addEventListener('click', handleAiParseSchedule);
-        document.getElementById('aiChatSendBtn').addEventListener('click', () => handleAiChatSend());
-        document.getElementById('aiChatInput').addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            handleAiChatSend();
-          }
-        });
-        document.querySelectorAll('#aiQuickPrompts [data-prompt]').forEach(btn => {
-          btn.addEventListener('click', () => handleAiChatSend(btn.dataset.prompt));
-        });
-        document.getElementById('aiRewriteMsgBtn').addEventListener('click', handleAiRewriteMessage);
-
-        document.getElementById('saveGeminiBtn').addEventListener('click', async () => {
-          state.geminiConfig.apiKey = document.getElementById('geminiApiKeyInput').value.trim();
-          state.geminiConfig.model = document.getElementById('geminiModelSelect').value;
-          persistState(false);
-          if (!state.geminiConfig.apiKey) {
-            showToast('Đã xóa Gemini API Key khỏi máy');
-            return;
-          }
-          showToast('Đã lưu Key — đang kiểm tra kết nối...');
-          try {
-            await callGeminiAPI('Trả lời đúng 1 chữ: OK', false);
-            showToast('Kết nối Gemini thành công!');
-          } catch (err) {
-            showToast('Đã lưu nhưng kiểm tra lỗi: ' + err.message);
-          }
-        });
-
         // Backdrop close
-        ['jobFormModal', 'jobDetailModal', 'msgTemplateModal', 'partialPayModal', 'aiModal', 'confirmModal'].forEach(id => {
+        ['jobFormModal', 'jobDetailModal', 'msgTemplateModal', 'partialPayModal', 'confirmModal'].forEach(id => {
           const el = document.getElementById(id);
           el.addEventListener('click', (e) => {
             if (e.target === el) el.classList.remove('open');
@@ -4245,6 +3222,15 @@
           };
           reader.readAsText(file);
           e.target.value = '';
+        });
+
+        document.getElementById('resetSampleBtn').addEventListener('click', () => {
+          openConfirm('Nạp lại dữ liệu mẫu?', 'Dữ liệu hiện tại sẽ được thay bằng 6 lịch mẫu để dùng thử.', () => {
+            state.jobs = buildSampleJobs();
+            persistState(false);
+            renderAll();
+            showToast('Đã nạp lại dữ liệu mẫu');
+          });
         });
 
         document.getElementById('clearAllBtn').addEventListener('click', () => {

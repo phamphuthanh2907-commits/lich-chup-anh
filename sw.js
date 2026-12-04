@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shootcal-pwa-v10';
+const CACHE_NAME = 'shootcal-pwa-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -25,12 +25,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Let Firebase sync & Gemini API calls go directly to network
-  if (
-    url.hostname.includes('firebaseio.com') ||
-    url.hostname.includes('firebasedatabase.app') ||
-    url.hostname.includes('generativelanguage.googleapis.com')
-  ) {
+  // Let Firebase sync calls go directly to network
+  if (url.hostname.includes('firebaseio.com') || url.hostname.includes('firebasedatabase.app')) {
     return;
   }
   event.respondWith(
