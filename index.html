@@ -961,6 +961,53 @@
       line-height: 1.5;
       margin-bottom: 12px;
     }
+
+    .icon-btn.ai-sparkle {
+      background: linear-gradient(135deg, #007AFF, #AF52DE);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(175, 82, 222, 0.28);
+    }
+
+    .ai-chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 200px;
+      max-height: 46vh;
+      overflow-y: auto;
+      padding: 4px 2px 10px;
+      margin-bottom: 10px;
+    }
+
+    .ai-bubble {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .ai-bubble.user {
+      align-self: flex-end;
+      background: var(--ios-blue);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+    .ai-bubble.model {
+      align-self: flex-start;
+      background: var(--bg-elevated);
+      border: 1px solid var(--separator);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -978,6 +1025,9 @@
           </button>
         </div>
         <div class="header-actions">
+          <button type="button" class="icon-btn ai-sparkle" id="openAiModalBtn" title="Trợ lý Gemini AI" aria-label="Trợ lý Gemini AI">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.2L20 10.3l-5.9 2.1L12 18.6l-2.1-6.2L4 10.3l5.9-2.1L12 2zm6.5 13l1.1 3.2 3.2 1.1-3.2 1.1-1.1 3.2-1.1-3.2-3.2-1.1 3.2-1.1 1.1-3.2z"/></svg>
+          </button>
           <button type="button" class="icon-btn neutral" id="themeToggleBtn" title="Đổi chế độ Sáng/Tối" aria-label="Đổi chế độ Sáng/Tối">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
@@ -1167,6 +1217,34 @@
         </div>
 
         <div class="settings-section">
+          <div class="settings-label">Trợ lý Gemini AI (Lưu riêng trên thiết bị)</div>
+          <div class="settings-group">
+            <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+              <div>
+                <label class="form-label" for="geminiApiKeyInput">Gemini API Key (lấy miễn phí tại Google AI Studio)</label>
+                <input type="password" class="form-input" id="geminiApiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+              </div>
+              <div class="form-row-inline">
+                <div>
+                  <label class="form-label" for="geminiModelSelect">Model Gemini</label>
+                  <select class="form-select" id="geminiModelSelect">
+                    <option value="gemini-flash-latest">gemini-flash-latest (Mặc định)</option>
+                    <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                  </select>
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="saveGeminiBtn" style="width:100%;">Lưu &amp; Kiểm tra</button>
+                </div>
+              </div>
+              <div style="font-size:12px; color:var(--text-secondary); line-height:1.4;">
+                Key chỉ lưu trong bộ nhớ máy bạn, không đẩy lên GitHub hay Firebase. Lấy key tại <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:var(--ios-blue);">Google AI Studio</a>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
           <div class="settings-label">Thành viên Ekip</div>
           <div class="settings-group">
             <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:10px;">
@@ -1202,11 +1280,10 @@
             </div>
             <div class="settings-row">
               <div>
-                <div class="settings-row-title">Dữ liệu mẫu</div>
-                <div class="settings-row-sub">Xóa hết để nhập lịch thật hoặc nạp lại dữ liệu mẫu</div>
+                <div class="settings-row-title">Đặt lại dữ liệu lịch</div>
+                <div class="settings-row-sub">Xóa toàn bộ lịch đang lưu trên thiết bị này</div>
               </div>
               <div style="display:flex; gap:6px;">
-                <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="resetSampleBtn">Nạp mẫu</button>
                 <button type="button" class="ios-btn ios-btn-danger ios-btn-sm" id="clearAllBtn">Xóa hết</button>
               </div>
             </div>
@@ -1420,7 +1497,10 @@
           <button type="button" class="segmented-btn" data-msgtype="deliver">Trả file &amp; Tất toán</button>
         </div>
         <div class="template-preview" id="msgTemplatePreview"></div>
-        <button type="button" class="ios-btn ios-btn-primary" style="width:100%;" id="copyMsgPrimaryBtn">Sao chép nội dung để gửi Zalo / Messenger</button>
+        <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+          <button type="button" class="ios-btn ios-btn-primary" style="width:100%;" id="copyMsgPrimaryBtn">Sao chép nội dung để gửi Zalo / Messenger</button>
+          <button type="button" class="ios-btn ios-btn-secondary" style="width:100%;" id="aiRewriteMsgBtn">✨ Nhờ Gemini viết tự nhiên hơn</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1450,6 +1530,56 @@
           </div>
         </div>
         <button type="button" class="ios-btn ios-btn-blue" style="width:100%;" id="confirmPartialPayPrimaryBtn">Lưu &amp; chuyển sang Doanh thu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GEMINI AI ASSISTANT -->
+  <div class="modal-backdrop" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="ios-sheet">
+      <div class="sheet-header">
+        <button type="button" class="text-btn" style="color:var(--text-secondary);" id="closeAiModalBtn">Đóng</button>
+        <h3 class="sheet-title" id="aiModalTitle">✨ Trợ lý Gemini AI</h3>
+        <button type="button" class="text-btn" id="aiGoSettingsBtn">Cài Key</button>
+      </div>
+      <div class="sheet-body">
+        <div class="segmented" style="margin-bottom:12px;" id="aiModeSeg">
+          <button type="button" class="segmented-btn active" data-aimode="parse">Tạo lịch từ tin nhắn</button>
+          <button type="button" class="segmented-btn" data-aimode="chat">Hỏi lịch &amp; Doanh thu</button>
+        </div>
+
+        <div id="aiNoKeyBanner" style="display:none; margin-bottom:12px;" class="conflict-banner">
+          <span>🔑</span>
+          <div><strong>Chưa có Gemini API Key.</strong> Hãy bấm <strong>Cài Key</strong> ở góc trên để dán key miễn phí từ Google AI Studio.</div>
+        </div>
+
+        <!-- Mode 1: Parse text to schedule -->
+        <div id="aiParsePane">
+          <div class="form-group">
+            <div class="form-row">
+              <label class="form-label" for="aiParseInput">Dán tin nhắn khách hàng hoặc gõ nhanh thông tin lịch</label>
+              <textarea class="form-textarea" id="aiParseInput" style="min-height:110px;" placeholder="VD: Chụp kỷ yếu lớp 12A3 trường Nguyễn Duy Hiệu sáng chủ nhật tuần này 7h đến 11h30, giá 6tr5, khách cọc trước 2tr, liên hệ Minh Anh 0905123456"></textarea>
+            </div>
+          </div>
+          <button type="button" class="ios-btn ios-btn-blue" style="width:100%;" id="aiParseRunBtn">✨ Phân tích &amp; Tự điền form lịch</button>
+        </div>
+
+        <!-- Mode 2: Chat about schedule & finance -->
+        <div id="aiChatPane" style="display:none;">
+          <div class="ai-chips" id="aiQuickPrompts">
+            <button type="button" class="chip" data-prompt="Tuần này mình đang có những lịch nào và còn trống buổi nào?">Lịch rảnh tuần này</button>
+            <button type="button" class="chip" data-prompt="Tóm tắt doanh thu đã thu và các job đang chờ thanh toán hiện tại.">Tóm tắt tài chính</button>
+            <button type="button" class="chip" data-prompt="Liệt kê các job đang hậu kỳ và sắp tới hạn trả file.">Kiểm tra hạn trả file</button>
+            <button type="button" class="chip" data-prompt="Gợi ý checklist thiết bị cần chuẩn bị cho job sắp tới gần nhất.">Checklist thiết bị</button>
+          </div>
+          <div class="ai-chat-box" id="aiChatHistory">
+            <div class="ai-bubble model">Chào bạn! Mình có thể tra cứu lịch rảnh, kiểm tra công nợ, hạn trả file hoặc gợi ý chuẩn bị thiết bị dựa trên lịch của bạn. Bạn cần xem gì?</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" class="form-input" id="aiChatInput" placeholder="Hỏi Gemini về lịch của bạn..." />
+            <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="aiChatSendBtn" style="white-space:nowrap;">Gửi</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1572,142 +1702,7 @@
       }
 
       function buildSampleJobs() {
-        const today = toDateStr(new Date());
-        const nowIso = new Date().toISOString();
-        return [
-          {
-            id: 'job_' + Date.now() + '_1',
-            title: 'Kỷ yếu 12A1 — THPT Nguyễn Duy Hiệu',
-            category: 'Kỷ yếu',
-            date: today,
-            startTime: '07:00',
-            endTime: '11:30',
-            client: 'Lớp trưởng Minh Anh',
-            phone: '0905123456',
-            location: 'THPT Nguyễn Duy Hiệu, Điện Bàn',
-            price: 6500000,
-            deposit: 2000000,
-            paymentStatus: 'deposit',
-            expense: 1200000,
-            expenseNote: 'Công thợ phụ (800k) + xăng xe & nước (400k)',
-            stage: 'waiting',
-            deadline: addDays(today, 5),
-            crew: ['Thợ chính', 'Thợ phụ', 'Quay Highlight'],
-            link: 'https://drive.google.com',
-            notes: 'Chụp concept thanh xuân sân trường + quay highlight TikTok 60s. Mang Sony A7IV + 35mm + gimbal.',
-            updatedAt: nowIso
-          },
-          {
-            id: 'job_' + Date.now() + '_2',
-            title: 'Photobooth Khai trương Coffee House',
-            category: 'Photobooth',
-            date: today,
-            startTime: '10:30',
-            endTime: '15:00',
-            client: 'Anh Tuấn (Chủ quán)',
-            phone: '0935777888',
-            location: 'Vĩnh Điện, Điện Bàn',
-            price: 3800000,
-            deposit: 1000000,
-            paymentStatus: 'deposit',
-            expense: 550000,
-            expenseNote: 'Giấy in ảnh nhiệt + 2 đèn LED',
-            stage: 'waiting',
-            deadline: addDays(today, 1),
-            crew: ['Vận hành Photobooth'],
-            link: '',
-            notes: 'Set up máy trước 45 phút, test kết nối máy in và khung ảnh logo quán.',
-            updatedAt: nowIso
-          },
-          {
-            id: 'job_' + Date.now() + '_3',
-            title: 'Quay Recap Sự kiện Hội thảo Doanh nghiệp',
-            category: 'Quay phim',
-            date: addDays(today, -3),
-            startTime: '08:00',
-            endTime: '12:00',
-            client: 'Chị Thảo — VietEvent',
-            phone: '0914222333',
-            location: 'Trung tâm Hội nghị Đà Nẵng',
-            price: 5500000,
-            deposit: 2500000,
-            paymentStatus: 'deposit',
-            expense: 700000,
-            expenseNote: 'Thuê mic không dây + di chuyển',
-            stage: 'editing',
-            deadline: addDays(today, 1),
-            crew: ['Thợ chính', 'Quay Highlight'],
-            link: 'https://drive.google.com',
-            notes: 'Dựng 1 video recap 2 phút + 3 clip dọc Reels. Khách cần gấp trước trưa mai.',
-            updatedAt: nowIso
-          },
-          {
-            id: 'job_' + Date.now() + '_4',
-            title: 'Chụp phóng sự tiệc đính hôn Gia Huy & Ngọc Hân',
-            category: 'Sự kiện',
-            date: addDays(today, 3),
-            startTime: '08:30',
-            endTime: '13:30',
-            client: 'Chú rể Gia Huy',
-            phone: '0988456789',
-            location: 'Hội An, Quảng Nam',
-            price: 4500000,
-            deposit: 0,
-            paymentStatus: 'unpaid',
-            expense: 600000,
-            expenseNote: 'Thợ phụ hỗ trợ đèn flash',
-            stage: 'waiting',
-            deadline: addDays(today, 10),
-            crew: ['Thợ chính', 'Thợ phụ'],
-            link: '',
-            notes: 'Chưa nhận cọc — nhắc khách chuyển cọc 30% trước ngày chụp 2 ngày.',
-            updatedAt: nowIso
-          },
-          {
-            id: 'job_' + Date.now() + '_5',
-            title: 'Bộ ảnh Lookbook Thời trang Thu Đông',
-            category: 'Chụp ảnh',
-            date: addDays(today, -12),
-            startTime: '13:30',
-            endTime: '17:30',
-            client: 'May Boutique',
-            phone: '0977111222',
-            location: 'Studio Hải Châu, Đà Nẵng',
-            price: 4200000,
-            deposit: 4200000,
-            paymentStatus: 'paid',
-            expense: 800000,
-            expenseNote: 'Thuê studio 4 tiếng',
-            stage: 'delivered',
-            deadline: addDays(today, -6),
-            crew: ['Thợ chính'],
-            link: 'https://drive.google.com',
-            notes: 'Đã trả đủ 45 ảnh retouch + toàn bộ file gốc JPG.',
-            updatedAt: nowIso
-          },
-          {
-            id: 'job_' + Date.now() + '_6',
-            title: 'Quay TVC giới thiệu Homestay Phố Cổ',
-            category: 'Quay phim',
-            date: addDays(today, -38),
-            startTime: '06:30',
-            endTime: '16:00',
-            client: 'Chị Lan — An Nhiên Villa',
-            phone: '0905888999',
-            location: 'Cẩm Châu, Hội An',
-            price: 7800000,
-            deposit: 7800000,
-            paymentStatus: 'paid',
-            expense: 1500000,
-            expenseNote: 'Thuê slider + công phụ quay',
-            stage: 'delivered',
-            deadline: addDays(today, -28),
-            crew: ['Thợ chính', 'Quay Highlight'],
-            link: 'https://drive.google.com',
-            notes: 'Đã tất toán đầy đủ.',
-            updatedAt: nowIso
-          }
-        ];
+        return [];
       }
 
       // App State
@@ -1721,6 +1716,11 @@
           roomCode: '',
           firebaseUrl: ''
         },
+        geminiConfig: {
+          apiKey: '',
+          model: 'gemini-flash-latest'
+        },
+        aiMode: 'parse',
         pendingChanges: 0,
         lastSyncedAt: null,
         // UI ephemeral state
@@ -1751,6 +1751,7 @@
             if (Array.isArray(saved.crewList) && saved.crewList.length) state.crewList = saved.crewList;
             if (typeof saved.darkMode === 'boolean') state.darkMode = saved.darkMode;
             if (saved.syncConfig) state.syncConfig = Object.assign(state.syncConfig, saved.syncConfig);
+            if (saved.geminiConfig) state.geminiConfig = Object.assign(state.geminiConfig, saved.geminiConfig);
             if (typeof saved.pendingChanges === 'number') state.pendingChanges = saved.pendingChanges;
             if (saved.lastSyncedAt) state.lastSyncedAt = saved.lastSyncedAt;
           } else {
@@ -1770,6 +1771,7 @@
             crewList: state.crewList,
             darkMode: state.darkMode,
             syncConfig: state.syncConfig,
+            geminiConfig: state.geminiConfig,
             pendingChanges: state.pendingChanges,
             lastSyncedAt: state.lastSyncedAt
           }));
@@ -2583,6 +2585,8 @@
         document.getElementById('syncMemberName').value = state.syncConfig.memberName || '';
         document.getElementById('syncRoomCode').value = state.syncConfig.roomCode || '';
         document.getElementById('syncFirebaseUrl').value = state.syncConfig.firebaseUrl || '';
+        document.getElementById('geminiApiKeyInput').value = state.geminiConfig.apiKey || '';
+        document.getElementById('geminiModelSelect').value = state.geminiConfig.model || 'gemini-flash-latest';
 
         const wrap = document.getElementById('crewManageList');
         wrap.innerHTML = '';
@@ -2935,6 +2939,207 @@
         document.body.removeChild(ta);
       }
 
+      // Gemini API Helper (direct REST call using user's local API key)
+      async function callGeminiAPI(promptText, expectJson) {
+        const apiKey = (state.geminiConfig.apiKey || '').trim();
+        if (!apiKey) {
+          throw new Error('Chưa nhập Gemini API Key trong tab Ekip.');
+        }
+        if (!navigator.onLine) {
+          throw new Error('Cần có kết nối mạng để dùng trợ lý Gemini.');
+        }
+        const model = (state.geminiConfig.model || 'gemini-flash-latest').trim();
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+
+        const body = {
+          contents: [{ parts: [{ text: promptText }] }]
+        };
+        if (expectJson) {
+          body.generationConfig = { responseMimeType: 'application/json' };
+        }
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify(body)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const errMsg = (data && data.error && data.error.message) ? data.error.message : ('Lỗi HTTP ' + res.status);
+          throw new Error(errMsg);
+        }
+        const text = data && data.candidates && data.candidates[0] &&
+          data.candidates[0].content && data.candidates[0].content.parts &&
+          data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
+        if (!text) throw new Error('Gemini không trả về nội dung.');
+        return text;
+      }
+
+      function openAiModal(mode) {
+        if (mode) state.aiMode = mode;
+        document.querySelectorAll('#aiModeSeg .segmented-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.aimode === state.aiMode);
+        });
+        document.getElementById('aiParsePane').style.display = state.aiMode === 'parse' ? 'block' : 'none';
+        document.getElementById('aiChatPane').style.display = state.aiMode === 'chat' ? 'block' : 'none';
+        document.getElementById('aiNoKeyBanner').style.display = (state.geminiConfig.apiKey || '').trim() ? 'none' : 'flex';
+        document.getElementById('aiModal').classList.add('open');
+      }
+
+      async function handleAiParseSchedule() {
+        const input = document.getElementById('aiParseInput').value.trim();
+        if (!input) {
+          showToast('Hãy dán tin nhắn hoặc mô tả lịch trước nhé');
+          return;
+        }
+        const btn = document.getElementById('aiParseRunBtn');
+        const oldText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Đang phân tích bằng Gemini...';
+
+        try {
+          const todayStr = toDateStr(new Date());
+          const todayDow = WEEKDAYS_VI[new Date().getDay()];
+          const prompt = [
+            'Hôm nay là ' + todayDow + ', ngày ' + todayStr + ' (định dạng YYYY-MM-DD).',
+            'Hãy trích xuất thông tin lịch quay phim / chụp ảnh từ đoạn văn sau và trả về DUY NHẤT một JSON object với các trường:',
+            '- title (string): tên ngắn gọn của job',
+            '- category (string): chọn 1 trong ["Chụp ảnh","Quay phim","Kỷ yếu","Sự kiện","Photobooth","Khác"]',
+            '- date (string): YYYY-MM-DD (suy luận chính xác từ ngày hôm nay nếu ghi "ngày mai", "chủ nhật tuần này"...)',
+            '- startTime (string): HH:MM (24h, mặc định "08:00")',
+            '- endTime (string): HH:MM (24h, mặc định "11:30")',
+            '- client (string): tên khách hàng',
+            '- phone (string): số điện thoại (chỉ chữ số)',
+            '- location (string): địa điểm',
+            '- price (number): tổng giá bằng số VNĐ (VD: 6tr5 -> 6500000)',
+            '- deposit (number): số tiền đã cọc/trả trước bằng số VNĐ (0 nếu chưa cọc)',
+            '- paymentStatus (string): "paid" nếu đã trả đủ, "deposit" nếu đã cọc/trả 1 phần, "unpaid" nếu chưa trả/chờ thanh toán',
+            '- notes (string): ghi chú bổ sung',
+            '',
+            'Đoạn văn cần tách:',
+            input
+          ].join('\n');
+
+          const raw = await callGeminiAPI(prompt, true);
+          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+          const parsed = JSON.parse(cleaned);
+
+          document.getElementById('aiModal').classList.remove('open');
+          openJobForm(null, parsed.date || state.selectedDate);
+
+          if (parsed.title) document.getElementById('fTitle').value = parsed.title;
+          if (parsed.category && CATEGORY_COLORS[parsed.category]) document.getElementById('fCategory').value = parsed.category;
+          if (parsed.date) {
+            document.getElementById('fDate').value = parsed.date;
+            document.getElementById('fDeadline').value = addDays(parsed.date, 5);
+          }
+          if (parsed.startTime) document.getElementById('fStart').value = parsed.startTime;
+          if (parsed.endTime) document.getElementById('fEnd').value = parsed.endTime;
+          if (parsed.client) document.getElementById('fClient').value = parsed.client;
+          if (parsed.phone) document.getElementById('fPhone').value = parsed.phone;
+          if (parsed.location) document.getElementById('fLocation').value = parsed.location;
+          if (typeof parsed.price === 'number' && parsed.price > 0) document.getElementById('fPrice').value = parsed.price;
+          if (['unpaid', 'deposit', 'paid'].includes(parsed.paymentStatus)) {
+            document.getElementById('fPaymentStatus').value = parsed.paymentStatus;
+          }
+          if (typeof parsed.deposit === 'number' && parsed.deposit > 0) {
+            document.getElementById('fDeposit').value = parsed.deposit;
+          }
+          if (parsed.notes) document.getElementById('fNotes').value = parsed.notes;
+
+          updateFormFinancePreview();
+          checkFormConflict();
+          showToast('Gemini đã điền sẵn form — bạn kiểm tra rồi bấm Lưu nhé!');
+        } catch (err) {
+          showToast('Lỗi Gemini: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      }
+
+      async function handleAiChatSend(overrideQuestion) {
+        const inputEl = document.getElementById('aiChatInput');
+        const question = (overrideQuestion || inputEl.value).trim();
+        if (!question) return;
+        inputEl.value = '';
+
+        const chatBox = document.getElementById('aiChatHistory');
+        const userBubble = document.createElement('div');
+        userBubble.className = 'ai-bubble user';
+        userBubble.textContent = question;
+        chatBox.appendChild(userBubble);
+
+        const botBubble = document.createElement('div');
+        botBubble.className = 'ai-bubble model';
+        botBubble.textContent = 'Đang suy nghĩ...';
+        chatBox.appendChild(botBubble);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+          const todayStr = toDateStr(new Date());
+          const todayDow = WEEKDAYS_VI[new Date().getDay()];
+          const compactJobs = state.jobs.map(j => ({
+            title: j.title,
+            category: j.category,
+            date: j.date,
+            time: j.startTime + '-' + j.endTime,
+            client: j.client,
+            location: j.location,
+            price: j.price,
+            collected: getCollectedAmount(j),
+            remaining: getRemainingAmount(j),
+            paymentStatus: PAY_LABELS[j.paymentStatus],
+            stage: STAGE_LABELS[j.stage],
+            deadline: j.deadline,
+            crew: j.crew
+          }));
+
+          const prompt = [
+            'Bạn là trợ lý quản lý lịch quay phim chụp ảnh (ShootCal). Trả lời ngắn gọn, rõ ràng bằng tiếng Việt (không dùng markdown phức tạp).',
+            'Hôm nay là ' + todayDow + ', ngày ' + todayStr + '.',
+            'Danh sách lịch hiện có (JSON): ' + JSON.stringify(compactJobs),
+            '',
+            'Câu hỏi của người dùng: ' + question
+          ].join('\n');
+
+          const reply = await callGeminiAPI(prompt, false);
+          botBubble.textContent = reply.trim();
+        } catch (err) {
+          botBubble.textContent = 'Không thể gọi Gemini: ' + err.message;
+        }
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      async function handleAiRewriteMessage() {
+        const job = state.jobs.find(j => j.id === state.msgJobId);
+        if (!job) return;
+        const btn = document.getElementById('aiRewriteMsgBtn');
+        const oldText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Gemini đang viết lại...';
+        try {
+          const baseMsg = document.getElementById('msgTemplatePreview').textContent;
+          const prompt = [
+            'Hãy viết lại tin nhắn Zalo gửi khách hàng quay phim/chụp ảnh dưới đây sao cho thân thiện, lịch sự, chuyên nghiệp, ngắn gọn bằng tiếng Việt (giữ nguyên mọi con số tiền, ngày giờ, địa điểm, link):',
+            '',
+            baseMsg
+          ].join('\n');
+          const rewritten = await callGeminiAPI(prompt, false);
+          document.getElementById('msgTemplatePreview').textContent = rewritten.trim();
+          showToast('Đã viết lại tin nhắn bằng Gemini!');
+        } catch (err) {
+          showToast('Lỗi Gemini: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      }
+
       // Render Everything
       function renderAll() {
         applyTheme();
@@ -3145,8 +3350,50 @@
           if (cb) cb();
         });
 
+        // Gemini AI Modal & Settings events
+        document.getElementById('openAiModalBtn').addEventListener('click', () => openAiModal());
+        document.getElementById('closeAiModalBtn').addEventListener('click', () => {
+          document.getElementById('aiModal').classList.remove('open');
+        });
+        document.getElementById('aiGoSettingsBtn').addEventListener('click', () => {
+          document.getElementById('aiModal').classList.remove('open');
+          switchTab('settings');
+        });
+        document.querySelectorAll('#aiModeSeg .segmented-btn').forEach(btn => {
+          btn.addEventListener('click', () => openAiModal(btn.dataset.aimode));
+        });
+        document.getElementById('aiParseRunBtn').addEventListener('click', handleAiParseSchedule);
+        document.getElementById('aiChatSendBtn').addEventListener('click', () => handleAiChatSend());
+        document.getElementById('aiChatInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleAiChatSend();
+          }
+        });
+        document.querySelectorAll('#aiQuickPrompts [data-prompt]').forEach(btn => {
+          btn.addEventListener('click', () => handleAiChatSend(btn.dataset.prompt));
+        });
+        document.getElementById('aiRewriteMsgBtn').addEventListener('click', handleAiRewriteMessage);
+
+        document.getElementById('saveGeminiBtn').addEventListener('click', async () => {
+          state.geminiConfig.apiKey = document.getElementById('geminiApiKeyInput').value.trim();
+          state.geminiConfig.model = document.getElementById('geminiModelSelect').value;
+          persistState(false);
+          if (!state.geminiConfig.apiKey) {
+            showToast('Đã xóa Gemini API Key khỏi máy');
+            return;
+          }
+          showToast('Đã lưu Key — đang kiểm tra kết nối...');
+          try {
+            await callGeminiAPI('Trả lời đúng 1 chữ: OK', false);
+            showToast('Kết nối Gemini thành công!');
+          } catch (err) {
+            showToast('Đã lưu nhưng kiểm tra lỗi: ' + err.message);
+          }
+        });
+
         // Backdrop close
-        ['jobFormModal', 'jobDetailModal', 'msgTemplateModal', 'partialPayModal', 'confirmModal'].forEach(id => {
+        ['jobFormModal', 'jobDetailModal', 'msgTemplateModal', 'partialPayModal', 'aiModal', 'confirmModal'].forEach(id => {
           const el = document.getElementById(id);
           el.addEventListener('click', (e) => {
             if (e.target === el) el.classList.remove('open');
@@ -3222,15 +3469,6 @@
           };
           reader.readAsText(file);
           e.target.value = '';
-        });
-
-        document.getElementById('resetSampleBtn').addEventListener('click', () => {
-          openConfirm('Nạp lại dữ liệu mẫu?', 'Dữ liệu hiện tại sẽ được thay bằng 6 lịch mẫu để dùng thử.', () => {
-            state.jobs = buildSampleJobs();
-            persistState(false);
-            renderAll();
-            showToast('Đã nạp lại dữ liệu mẫu');
-          });
         });
 
         document.getElementById('clearAllBtn').addEventListener('click', () => {
