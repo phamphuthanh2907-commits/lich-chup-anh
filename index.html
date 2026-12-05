@@ -1405,6 +1405,13 @@
         <div class="settings-section">
           <div class="settings-label">Giao diện & Dữ liệu</div>
           <div class="settings-group">
+            <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+              <label class="form-label" for="customAppTitleInput" style="margin:0;">Tên hiển thị góc trên màn hình (thay chữ ShootCal)</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" class="form-input" id="customAppTitleInput" placeholder="VD: In The Cloud, Lịch của tôi..." maxlength="24" />
+                <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="saveAppTitleBtn" style="white-space:nowrap;">Lưu tên</button>
+              </div>
+            </div>
             <div class="settings-row">
               <div>
                 <div class="settings-row-title">Giao diện tối (Dark Mode)</div>
@@ -1455,7 +1462,7 @@
                 <div class="settings-row-title">Phiên bản ShootCal</div>
                 <div class="settings-row-sub">Bản PWA tối ưu iOS &amp; Gemini AI</div>
               </div>
-              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.2</span>
+              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.3</span>
             </div>
             <div class="settings-row">
               <div>
@@ -1834,7 +1841,7 @@
       'use strict';
 
       const STORAGE_KEY = 'shootcal_ios_pwa_v1';
-      const APP_VERSION = 'v2.2';
+      const APP_VERSION = 'v2.3';
 
       const CATEGORY_COLORS = {
         'Chụp ảnh': '#007AFF',
@@ -1942,6 +1949,7 @@
       let state = {
         jobs: [],
         crewList: ['Thợ chính', 'Thợ phụ', 'Quay Highlight', 'Vận hành Photobooth'],
+        appTitle: 'ShootCal',
         darkMode: false,
         syncConfig: {
           memberName: 'Thợ chính',
@@ -1984,6 +1992,7 @@
             const saved = JSON.parse(raw);
             if (Array.isArray(saved.jobs)) state.jobs = saved.jobs;
             if (Array.isArray(saved.crewList) && saved.crewList.length) state.crewList = saved.crewList;
+            if (typeof saved.appTitle === 'string' && saved.appTitle.trim()) state.appTitle = saved.appTitle.trim();
             if (typeof saved.darkMode === 'boolean') state.darkMode = saved.darkMode;
             if (saved.syncConfig) state.syncConfig = Object.assign(state.syncConfig, saved.syncConfig);
             if (saved.geminiConfig) state.geminiConfig = Object.assign(state.geminiConfig, saved.geminiConfig);
@@ -2004,6 +2013,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             jobs: state.jobs,
             crewList: state.crewList,
+            appTitle: state.appTitle,
             darkMode: state.darkMode,
             syncConfig: state.syncConfig,
             geminiConfig: state.geminiConfig,
@@ -2059,6 +2069,11 @@
         const sw = document.getElementById('darkModeSwitch');
         sw.classList.toggle('on', state.darkMode);
         sw.setAttribute('aria-checked', String(state.darkMode));
+        const brand = (state.appTitle || 'ShootCal').trim();
+        document.title = brand + ' — Lịch Quay Chụp iOS';
+        if (state.activeTab === 'calendar') {
+          document.getElementById('headerTitle').textContent = brand;
+        }
       }
 
       // Sync Status & Cloud Sync Engine (Firebase Realtime Database REST)
@@ -2827,6 +2842,8 @@
         document.getElementById('geminiModelSelect').value = state.geminiConfig.model || 'gemini-flash-latest';
         const vSel = document.getElementById('geminiVoiceSelect');
         if (vSel) vSel.value = state.geminiConfig.voiceName || 'Aoede';
+        const titleInput = document.getElementById('customAppTitleInput');
+        if (titleInput) titleInput.value = state.appTitle || 'ShootCal';
 
         const wrap = document.getElementById('crewManageList');
         wrap.innerHTML = '';
@@ -3288,8 +3305,9 @@
                 '<span class="pill ' + payClass + '">' + PAY_LABELS[item.paymentStatus] + (item.deposit > 0 && item.paymentStatus === 'deposit' ? ' (' + formatShortVND(item.deposit) + ')' : '') + '</span>' +
                 (hasConflict ? '<span class="pill pill-overdue">⚠️ Trùng giờ</span>' : '') +
               '</div>' +
-              '<div style="margin-top:8px; display:flex; gap:8px;">' +
-                '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm btn-ai-edit-one">Chỉnh sửa kỹ</button>' +
+              '<div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<button type="button" class="ios-btn ios-btn-green ios-btn-sm btn-ai-confirm-one">✓ Xác nhận</button>' +
+                '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm btn-ai-edit-one">Sửa chi tiết</button>' +
                 '<button type="button" class="ios-btn ios-btn-danger ios-btn-sm btn-ai-del-one">Bỏ</button>' +
               '</div>' +
             '</div>';
@@ -3297,6 +3315,16 @@
           card.querySelector('.ai-preview-check').addEventListener('change', (e) => {
             item._selected = e.target.checked;
             renderParsedJobsPreview();
+          });
+
+          card.querySelector('.btn-ai-confirm-one').addEventListener('click', () => {
+            const chosen = pendingParsedJobs.splice(idx, 1)[0];
+            addSingleParsedJob(chosen);
+            renderParsedJobsPreview();
+            if (!pendingParsedJobs.length) {
+              document.getElementById('aiParseInput').value = '';
+              document.getElementById('aiModal').classList.remove('open');
+            }
           });
 
           card.querySelector('.btn-ai-del-one').addEventListener('click', () => {
@@ -3331,6 +3359,48 @@
 
           listEl.appendChild(card);
         });
+      }
+
+      function addSingleParsedJob(item) {
+        if (!item) return;
+        const price = Math.max(0, Number(item.price) || 0);
+        let payStatus = ['unpaid', 'deposit', 'paid'].includes(item.paymentStatus) ? item.paymentStatus : 'unpaid';
+        let deposit = Math.max(0, Number(item.deposit) || 0);
+        if (payStatus === 'paid') deposit = price;
+        else if (payStatus === 'unpaid') deposit = 0;
+        else if (payStatus === 'deposit' && deposit <= 0) payStatus = 'unpaid';
+
+        const dateVal = item.date || state.selectedDate;
+        state.jobs.push({
+          id: 'job_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          title: item.title || 'Lịch quay chụp mới',
+          category: CATEGORY_COLORS[item.category] ? item.category : 'Chụp ảnh',
+          date: dateVal,
+          deadline: addDays(dateVal, 5),
+          startTime: item.startTime || '08:00',
+          endTime: item.endTime || '11:30',
+          client: item.client || '',
+          phone: item.phone || '',
+          location: item.location || '',
+          price,
+          deposit,
+          paymentStatus: payStatus,
+          expense: 0,
+          expenseNote: '',
+          stage: 'waiting',
+          crew: Array.isArray(item.crew) && item.crew.length ? item.crew : [state.crewList[0]],
+          link: '',
+          notes: item.notes || '',
+          updatedAt: new Date().toISOString()
+        });
+
+        state.selectedDate = dateVal;
+        const d = parseDateStr(dateVal);
+        state.viewYear = d.getFullYear();
+        state.viewMonth = d.getMonth();
+        persistState(true);
+        renderAll();
+        showToast('✓ Đã thêm: ' + (item.title || 'Lịch mới'));
       }
 
       function confirmBatchParsedJobs() {
@@ -4165,7 +4235,7 @@
       function switchTab(tabName) {
         state.activeTab = tabName;
         const titles = {
-          calendar: 'ShootCal',
+          calendar: (state.appTitle || 'ShootCal').trim(),
           workflow: 'Hậu kỳ',
           pending: 'Chờ TT',
           finance: 'Doanh thu',
@@ -4362,7 +4432,7 @@
         });
 
         // Gemini AI Modal, Voice & Settings events
-        document.getElementById('openAiModalBtn').addEventListener('click', () => openAiModal());
+        document.getElementById('openAiModalBtn').addEventListener('click', () => openAiModal('parse'));
         document.getElementById('openVoiceBtn').addEventListener('click', () => {
           stopSpeaking();
           openAiModal('voice');
@@ -4490,6 +4560,14 @@
         });
 
         // Settings & Sync
+        document.getElementById('saveAppTitleBtn').addEventListener('click', () => {
+          const val = document.getElementById('customAppTitleInput').value.trim() || 'ShootCal';
+          state.appTitle = val;
+          persistState(false);
+          applyTheme();
+          showToast('Đã đổi tên ứng dụng thành: ' + val);
+        });
+
         document.getElementById('darkModeSwitch').addEventListener('click', () => {
           state.darkMode = !state.darkMode;
           persistState(false);
