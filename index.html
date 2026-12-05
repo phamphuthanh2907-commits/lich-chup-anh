@@ -1120,6 +1120,33 @@
       line-height: 1.5;
       min-height: 76px;
     }
+
+    .ai-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+    .ai-preview-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--separator);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .ai-preview-card.unchecked {
+      opacity: 0.45;
+    }
+    .ai-preview-check {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--ios-blue);
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -1428,7 +1455,7 @@
                 <div class="settings-row-title">Phiên bản ShootCal</div>
                 <div class="settings-row-sub">Bản PWA tối ưu iOS &amp; Gemini AI</div>
               </div>
-              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.1</span>
+              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.2</span>
             </div>
             <div class="settings-row">
               <div>
@@ -1741,18 +1768,31 @@
           </div>
         </div>
 
-        <!-- Mode 1: Parse text to schedule -->
+        <!-- Mode 1: Smart AI Schedule Importer (iPhone Notes batch + Client confirmation chat) -->
         <div id="aiParsePane" style="display:none;">
           <div class="form-group">
             <div class="form-row">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <label class="form-label" for="aiParseInput">Dán tin nhắn hoặc đọc bằng giọng nói</label>
-                <button type="button" class="text-btn" id="aiParseMicBtn" style="padding:2px 8px; font-size:12px;">🎙️ Đọc lịch</button>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <label class="form-label" for="aiParseInput" style="margin:0;">Dán danh sách Note iPhone hoặc tin chốt lịch</label>
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="text-btn" id="aiParsePasteBtn" style="padding:2px 8px; font-size:12px; color:var(--ios-blue);">📋 Dán nhanh</button>
+                  <button type="button" class="text-btn" id="aiParseMicBtn" style="padding:2px 8px; font-size:12px;">🎙️ Đọc</button>
+                </div>
               </div>
-              <textarea class="form-textarea" id="aiParseInput" style="min-height:110px;" placeholder="VD: Chụp kỷ yếu lớp 12A3 trường Nguyễn Duy Hiệu sáng chủ nhật tuần này 7h đến 11h30, giá 6tr5, khách cọc trước 2tr, liên hệ Minh Anh 0905123456"></textarea>
+              <textarea class="form-textarea" id="aiParseInput" style="min-height:120px;" placeholder="Dán 1 tin nhắn chốt lịch (VD: 'dạ vậy mình chốt lịch chụp ngày 24/5 2 quay 1 chụp giá 5tr nha chị') HOẶC dán cả danh sách nhiều lịch từ Ghi chú iPhone..."></textarea>
             </div>
           </div>
-          <button type="button" class="ios-btn ios-btn-blue" style="width:100%;" id="aiParseRunBtn">✨ Phân tích &amp; Tự điền form lịch</button>
+          <button type="button" class="ios-btn ios-btn-blue" style="width:100%;" id="aiParseRunBtn">✨ Gemini phân tích lịch</button>
+
+          <!-- Parsed Jobs Preview & One-Tap Confirm -->
+          <div id="aiParsedReviewWrap" style="display:none; margin-top:14px;">
+            <div class="section-title" style="margin-bottom:6px;">
+              <span id="aiParsedCountLabel">Đã nhận diện 0 lịch</span>
+              <button type="button" class="text-btn" id="aiClearParsedBtn" style="font-size:12px; padding:2px 6px; color:var(--text-secondary);">Xóa kết quả</button>
+            </div>
+            <div class="ai-preview-list" id="aiParsedList"></div>
+            <button type="button" class="ios-btn ios-btn-green" style="width:100%;" id="aiConfirmBatchBtn">✓ Xác nhận thêm vào lịch</button>
+          </div>
         </div>
 
         <!-- Mode 2: Chat about schedule & finance -->
@@ -1794,7 +1834,7 @@
       'use strict';
 
       const STORAGE_KEY = 'shootcal_ios_pwa_v1';
-      const APP_VERSION = 'v2.1';
+      const APP_VERSION = 'v2.2';
 
       const CATEGORY_COLORS = {
         'Chụp ảnh': '#007AFF',
@@ -3191,70 +3231,231 @@
         document.getElementById('aiModal').classList.add('open');
       }
 
+      let pendingParsedJobs = [];
+
+      function renderParsedJobsPreview() {
+        const wrap = document.getElementById('aiParsedReviewWrap');
+        const listEl = document.getElementById('aiParsedList');
+        const countEl = document.getElementById('aiParsedCountLabel');
+        const confirmBtn = document.getElementById('aiConfirmBatchBtn');
+
+        if (!pendingParsedJobs.length) {
+          wrap.style.display = 'none';
+          return;
+        }
+        wrap.style.display = 'block';
+        const selectedCount = pendingParsedJobs.filter(x => x._selected).length;
+        countEl.textContent = 'Gemini nhận diện ' + pendingParsedJobs.length + ' lịch';
+        confirmBtn.disabled = selectedCount === 0;
+        confirmBtn.textContent = selectedCount === 1
+          ? '✓ Xác nhận thêm 1 lịch này'
+          : '✓ Xác nhận thêm ' + selectedCount + ' lịch đã chọn';
+
+        listEl.innerHTML = '';
+        pendingParsedJobs.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'ai-preview-card' + (item._selected ? '' : ' unchecked');
+          const payClass = item.paymentStatus === 'paid' ? 'pill-paid' :
+                           item.paymentStatus === 'deposit' ? 'pill-deposit' : 'pill-unpaid';
+          const dateLabel = item.date
+            ? parseDateStr(item.date).toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })
+            : 'Chưa rõ ngày';
+
+          const probe = { id: '__ai_' + idx, date: item.date, startTime: item.startTime, endTime: item.endTime };
+          const hasConflict = item.date && state.jobs.some(existing => jobsOverlap(probe, existing));
+
+          card.innerHTML =
+            '<input type="checkbox" class="ai-preview-check"' + (item._selected ? ' checked' : '') + ' aria-label="Chọn lịch này" />' +
+            '<div style="flex:1; min-width:0;">' +
+              '<div style="display:flex; justify-content:space-between; gap:6px; align-items:flex-start;">' +
+                '<strong style="font-size:14px; line-height:1.3;">' + escapeHtml(item.title) + '</strong>' +
+                '<strong style="font-size:13px; color:var(--ios-blue); white-space:nowrap;">' + formatVND(item.price) + '</strong>' +
+              '</div>' +
+              '<div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">' +
+                '📅 ' + escapeHtml(dateLabel) + ' • ' + escapeHtml(item.startTime) + ' – ' + escapeHtml(item.endTime) +
+              '</div>' +
+              (item.client || item.location
+                ? '<div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">' +
+                    (item.client ? '👤 ' + escapeHtml(item.client) + (item.phone ? ' (' + escapeHtml(item.phone) + ')' : '') + '  ' : '') +
+                    (item.location ? '📍 ' + escapeHtml(item.location) : '') +
+                  '</div>'
+                : '') +
+              (item.notes
+                ? '<div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">📝 ' + escapeHtml(item.notes) + '</div>'
+                : '') +
+              '<div class="job-badges" style="margin-top:6px;">' +
+                '<span class="pill pill-cat">' + escapeHtml(item.category) + '</span>' +
+                '<span class="pill ' + payClass + '">' + PAY_LABELS[item.paymentStatus] + (item.deposit > 0 && item.paymentStatus === 'deposit' ? ' (' + formatShortVND(item.deposit) + ')' : '') + '</span>' +
+                (hasConflict ? '<span class="pill pill-overdue">⚠️ Trùng giờ</span>' : '') +
+              '</div>' +
+              '<div style="margin-top:8px; display:flex; gap:8px;">' +
+                '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm btn-ai-edit-one">Chỉnh sửa kỹ</button>' +
+                '<button type="button" class="ios-btn ios-btn-danger ios-btn-sm btn-ai-del-one">Bỏ</button>' +
+              '</div>' +
+            '</div>';
+
+          card.querySelector('.ai-preview-check').addEventListener('change', (e) => {
+            item._selected = e.target.checked;
+            renderParsedJobsPreview();
+          });
+
+          card.querySelector('.btn-ai-del-one').addEventListener('click', () => {
+            pendingParsedJobs.splice(idx, 1);
+            renderParsedJobsPreview();
+          });
+
+          card.querySelector('.btn-ai-edit-one').addEventListener('click', () => {
+            // Open full form pre-filled with this parsed item, and remove from batch queue
+            const chosen = pendingParsedJobs.splice(idx, 1)[0];
+            renderParsedJobsPreview();
+            document.getElementById('aiModal').classList.remove('open');
+            openJobForm(null, chosen.date || state.selectedDate);
+            document.getElementById('fTitle').value = chosen.title || '';
+            if (CATEGORY_COLORS[chosen.category]) document.getElementById('fCategory').value = chosen.category;
+            if (chosen.date) {
+              document.getElementById('fDate').value = chosen.date;
+              document.getElementById('fDeadline').value = addDays(chosen.date, 5);
+            }
+            document.getElementById('fStart').value = chosen.startTime || '08:00';
+            document.getElementById('fEnd').value = chosen.endTime || '11:30';
+            document.getElementById('fClient').value = chosen.client || '';
+            document.getElementById('fPhone').value = chosen.phone || '';
+            document.getElementById('fLocation').value = chosen.location || '';
+            document.getElementById('fPrice').value = chosen.price || 0;
+            document.getElementById('fPaymentStatus').value = chosen.paymentStatus || 'unpaid';
+            document.getElementById('fDeposit').value = chosen.deposit || 0;
+            document.getElementById('fNotes').value = chosen.notes || '';
+            updateFormFinancePreview();
+            checkFormConflict();
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      function confirmBatchParsedJobs() {
+        const toAdd = pendingParsedJobs.filter(x => x._selected);
+        if (!toAdd.length) return;
+        const nowIso = new Date().toISOString();
+        let firstDate = null;
+
+        toAdd.forEach((item, idx) => {
+          const price = Math.max(0, Number(item.price) || 0);
+          let payStatus = ['unpaid', 'deposit', 'paid'].includes(item.paymentStatus) ? item.paymentStatus : 'unpaid';
+          let deposit = Math.max(0, Number(item.deposit) || 0);
+          if (payStatus === 'paid') deposit = price;
+          else if (payStatus === 'unpaid') deposit = 0;
+          else if (payStatus === 'deposit' && deposit <= 0) payStatus = 'unpaid';
+
+          const dateVal = item.date || state.selectedDate;
+          if (!firstDate) firstDate = dateVal;
+
+          state.jobs.push({
+            id: 'job_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+            title: item.title || 'Lịch quay chụp mới',
+            category: CATEGORY_COLORS[item.category] ? item.category : 'Chụp ảnh',
+            date: dateVal,
+            deadline: addDays(dateVal, 5),
+            startTime: item.startTime || '08:00',
+            endTime: item.endTime || '11:30',
+            client: item.client || '',
+            phone: item.phone || '',
+            location: item.location || '',
+            price,
+            deposit,
+            paymentStatus: payStatus,
+            expense: 0,
+            expenseNote: '',
+            stage: 'waiting',
+            crew: Array.isArray(item.crew) && item.crew.length ? item.crew : [state.crewList[0]],
+            link: '',
+            notes: item.notes || '',
+            updatedAt: nowIso
+          });
+        });
+
+        pendingParsedJobs = [];
+        renderParsedJobsPreview();
+        document.getElementById('aiParseInput').value = '';
+        document.getElementById('aiModal').classList.remove('open');
+
+        if (firstDate) {
+          state.selectedDate = firstDate;
+          const d = parseDateStr(firstDate);
+          state.viewYear = d.getFullYear();
+          state.viewMonth = d.getMonth();
+        }
+        persistState(true);
+        renderAll();
+        showToast('Đã xác nhận thêm ' + toAdd.length + ' lịch vào ShootCal!');
+      }
+
       async function handleAiParseSchedule() {
         const input = document.getElementById('aiParseInput').value.trim();
         if (!input) {
-          showToast('Hãy dán tin nhắn hoặc mô tả lịch trước nhé');
+          showToast('Hãy dán danh sách Ghi chú hoặc tin nhắn chốt lịch trước nhé');
           return;
         }
         const btn = document.getElementById('aiParseRunBtn');
         const oldText = btn.textContent;
         btn.disabled = true;
-        btn.textContent = 'Đang phân tích bằng Gemini...';
+        btn.textContent = '✨ Gemini đang phân tích...';
 
         try {
-          const todayStr = toDateStr(new Date());
-          const todayDow = WEEKDAYS_VI[new Date().getDay()];
+          const today = new Date();
+          const todayStr = toDateStr(today);
+          const todayDow = WEEKDAYS_VI[today.getDay()];
           const prompt = [
             'Hôm nay là ' + todayDow + ', ngày ' + todayStr + ' (định dạng YYYY-MM-DD).',
-            'Hãy trích xuất thông tin lịch quay phim / chụp ảnh từ đoạn văn sau và trả về DUY NHẤT một JSON object với các trường:',
-            '- title (string): tên ngắn gọn của job',
+            'Người dùng vừa dán một tin nhắn chốt lịch với khách HOẶC một danh sách nhiều lịch quay phim/chụp ảnh từ Ghi chú iPhone.',
+            'Hãy trích xuất TẤT CẢ các lịch có trong đoạn văn và trả về DUY NHẤT một JSON object dạng {"jobs": [ ... ]}.',
+            'Mỗi phần tử trong mảng "jobs" gồm các trường:',
+            '- title (string): tên ngắn gọn rõ ràng của lịch (VD: "Chụp & Quay (2 quay 1 chụp)", "Kỷ yếu 12A1"...)',
             '- category (string): chọn 1 trong ["Chụp ảnh","Quay phim","Kỷ yếu","Sự kiện","Photobooth","Khác"]',
-            '- date (string): YYYY-MM-DD (suy luận chính xác từ ngày hôm nay nếu ghi "ngày mai", "chủ nhật tuần này"...)',
-            '- startTime (string): HH:MM (24h, mặc định "08:00")',
-            '- endTime (string): HH:MM (24h, mặc định "11:30")',
-            '- client (string): tên khách hàng',
-            '- phone (string): số điện thoại (chỉ chữ số)',
-            '- location (string): địa điểm',
-            '- price (number): tổng giá bằng số VNĐ (VD: 6tr5 -> 6500000)',
+            '- date (string): YYYY-MM-DD. Nếu chỉ ghi ngày/tháng như "24/5" mà không ghi năm, hãy chọn năm hiện tại nếu chưa qua hoặc năm kế tiếp nếu đã qua (hoặc theo ngữ cảnh danh sách).',
+            '- startTime (string): HH:MM (24h, mặc định "08:00" nếu không nêu rõ; sáng="07:30", chiều="13:30", tối="18:00")',
+            '- endTime (string): HH:MM (24h, mặc định cộng 3.5 tiếng từ startTime nếu không nêu rõ)',
+            '- client (string): tên khách hàng (nếu có, không thì "")',
+            '- phone (string): số điện thoại chỉ gồm chữ số (nếu có, không thì "")',
+            '- location (string): địa điểm (nếu có, không thì "")',
+            '- price (number): tổng giá bằng số VNĐ (VD: "5tr" -> 5000000, "6tr5" -> 6500000, "800k" -> 800000; 0 nếu chưa nêu)',
             '- deposit (number): số tiền đã cọc/trả trước bằng số VNĐ (0 nếu chưa cọc)',
-            '- paymentStatus (string): "paid" nếu đã trả đủ, "deposit" nếu đã cọc/trả 1 phần, "unpaid" nếu chưa trả/chờ thanh toán',
-            '- notes (string): ghi chú bổ sung',
+            '- paymentStatus (string): "paid" nếu ghi đã thanh toán đủ/xong/tất toán, "deposit" nếu ghi đã cọc/trả trước, "unpaid" nếu chưa cọc/chờ thanh toán',
+            '- notes (string): ghi rõ đầy đủ yêu cầu dịch vụ, số lượng thợ/máy (VD: "Yêu cầu: 2 quay 1 chụp"), concept và các ghi chú khác',
             '',
-            'Đoạn văn cần tách:',
+            'Nội dung cần phân tích:',
             input
           ].join('\n');
 
           const raw = await callGeminiAPI(prompt, true);
           const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
           const parsed = JSON.parse(cleaned);
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.jobs) ? parsed.jobs : [parsed]);
 
-          document.getElementById('aiModal').classList.remove('open');
-          openJobForm(null, parsed.date || state.selectedDate);
+          const validJobs = arr.filter(j => j && (j.title || j.date || j.price || j.notes)).map(j => ({
+            title: String(j.title || 'Lịch quay chụp'),
+            category: CATEGORY_COLORS[j.category] ? j.category : 'Chụp ảnh',
+            date: /^\d{4}-\d{2}-\d{2}$/.test(String(j.date || '')) ? j.date : state.selectedDate,
+            startTime: /^\d{2}:\d{2}$/.test(String(j.startTime || '')) ? j.startTime : '08:00',
+            endTime: /^\d{2}:\d{2}$/.test(String(j.endTime || '')) ? j.endTime : '11:30',
+            client: String(j.client || ''),
+            phone: String(j.phone || ''),
+            location: String(j.location || ''),
+            price: Math.max(0, Number(j.price) || 0),
+            deposit: Math.max(0, Number(j.deposit) || 0),
+            paymentStatus: ['unpaid', 'deposit', 'paid'].includes(j.paymentStatus) ? j.paymentStatus : 'unpaid',
+            notes: String(j.notes || ''),
+            _selected: true
+          }));
 
-          if (parsed.title) document.getElementById('fTitle').value = parsed.title;
-          if (parsed.category && CATEGORY_COLORS[parsed.category]) document.getElementById('fCategory').value = parsed.category;
-          if (parsed.date) {
-            document.getElementById('fDate').value = parsed.date;
-            document.getElementById('fDeadline').value = addDays(parsed.date, 5);
+          if (!validJobs.length) {
+            showToast('Gemini chưa tìm thấy lịch nào rõ ràng trong đoạn văn');
+            return;
           }
-          if (parsed.startTime) document.getElementById('fStart').value = parsed.startTime;
-          if (parsed.endTime) document.getElementById('fEnd').value = parsed.endTime;
-          if (parsed.client) document.getElementById('fClient').value = parsed.client;
-          if (parsed.phone) document.getElementById('fPhone').value = parsed.phone;
-          if (parsed.location) document.getElementById('fLocation').value = parsed.location;
-          if (typeof parsed.price === 'number' && parsed.price > 0) document.getElementById('fPrice').value = parsed.price;
-          if (['unpaid', 'deposit', 'paid'].includes(parsed.paymentStatus)) {
-            document.getElementById('fPaymentStatus').value = parsed.paymentStatus;
-          }
-          if (typeof parsed.deposit === 'number' && parsed.deposit > 0) {
-            document.getElementById('fDeposit').value = parsed.deposit;
-          }
-          if (parsed.notes) document.getElementById('fNotes').value = parsed.notes;
 
-          updateFormFinancePreview();
-          checkFormConflict();
-          showToast('Gemini đã điền sẵn form — bạn kiểm tra rồi bấm Lưu nhé!');
+          pendingParsedJobs = validJobs;
+          renderParsedJobsPreview();
+          showToast('Đã nhận diện ' + validJobs.length + ' lịch — kiểm tra rồi bấm Xác nhận nhé!');
         } catch (err) {
           showToast('Lỗi Gemini: ' + err.message);
         } finally {
@@ -4231,6 +4432,26 @@
           btn.addEventListener('click', () => openAiModal(btn.dataset.aimode));
         });
         document.getElementById('aiParseRunBtn').addEventListener('click', handleAiParseSchedule);
+        document.getElementById('aiConfirmBatchBtn').addEventListener('click', confirmBatchParsedJobs);
+        document.getElementById('aiClearParsedBtn').addEventListener('click', () => {
+          pendingParsedJobs = [];
+          renderParsedJobsPreview();
+        });
+        document.getElementById('aiParsePasteBtn').addEventListener('click', async () => {
+          try {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              const txt = await navigator.clipboard.readText();
+              if (txt) {
+                document.getElementById('aiParseInput').value = txt;
+                showToast('Đã dán nội dung — bấm Gemini phân tích lịch nhé!');
+                return;
+              }
+            }
+            showToast('Hãy chạm giữ vào ô nhập rồi chọn Dán (Paste)');
+          } catch (e) {
+            showToast('Hãy chạm giữ vào ô nhập rồi chọn Dán (Paste)');
+          }
+        });
         document.getElementById('aiChatSendBtn').addEventListener('click', () => handleAiChatSend());
         document.getElementById('aiChatInput').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
