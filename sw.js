@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shootcal-pwa-v1';
+const CACHE_NAME = 'shootcal-pwa-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -25,10 +25,28 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Let Firebase sync calls go directly to network
-  if (url.hostname.includes('firebaseio.com') || url.hostname.includes('firebasedatabase.app')) {
+  if (
+    url.hostname.includes('firebaseio.com') ||
+    url.hostname.includes('firebasedatabase.app') ||
+    url.hostname.includes('generativelanguage.googleapis.com')
+  ) {
     return;
   }
+
+  // Network-first for HTML navigation so GitHub Pages updates appear immediately on iPhone, with offline fallback
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+    event.respondWith(
+      fetch(event.request).then((response) => {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+        }
+        return response;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       return cached || fetch(event.request).then((response) => {
@@ -37,7 +55,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      }).catch(() => caches.match('./index.html'));
+      });
     })
   );
 });
