@@ -1412,12 +1412,16 @@
                 <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="saveAppTitleBtn" style="white-space:nowrap;">Lưu tên</button>
               </div>
             </div>
-            <div class="settings-row">
+            <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">
               <div>
-                <div class="settings-row-title">Giao diện tối (Dark Mode)</div>
-                <div class="settings-row-sub">Chuyển nền đen chuẩn iOS OLED</div>
+                <div class="settings-row-title">Giao diện Sáng / Tối</div>
+                <div class="settings-row-sub">Chọn "Theo giờ" để tự Sáng (06:00–18:00) và Tối (18:00–06:00)</div>
               </div>
-              <button type="button" class="ios-switch" id="darkModeSwitch" role="switch" aria-checked="false" aria-label="Bật giao diện tối"></button>
+              <div class="segmented" id="themeModeSeg">
+                <button type="button" class="segmented-btn" data-thememode="light">☀️ Sáng</button>
+                <button type="button" class="segmented-btn" data-thememode="dark">🌙 Tối</button>
+                <button type="button" class="segmented-btn" data-thememode="auto">🕒 Theo giờ</button>
+              </div>
             </div>
             <div class="settings-row">
               <div>
@@ -1462,7 +1466,7 @@
                 <div class="settings-row-title">Phiên bản ShootCal</div>
                 <div class="settings-row-sub">Bản PWA tối ưu iOS &amp; Gemini AI</div>
               </div>
-              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.3</span>
+              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.4</span>
             </div>
             <div class="settings-row">
               <div>
@@ -1841,7 +1845,7 @@
       'use strict';
 
       const STORAGE_KEY = 'shootcal_ios_pwa_v1';
-      const APP_VERSION = 'v2.3';
+      const APP_VERSION = 'v2.4';
 
       const CATEGORY_COLORS = {
         'Chụp ảnh': '#007AFF',
@@ -1950,6 +1954,7 @@
         jobs: [],
         crewList: ['Thợ chính', 'Thợ phụ', 'Quay Highlight', 'Vận hành Photobooth'],
         appTitle: 'ShootCal',
+        themeMode: 'auto',
         darkMode: false,
         syncConfig: {
           memberName: 'Thợ chính',
@@ -1994,6 +1999,11 @@
             if (Array.isArray(saved.crewList) && saved.crewList.length) state.crewList = saved.crewList;
             if (typeof saved.appTitle === 'string' && saved.appTitle.trim()) state.appTitle = saved.appTitle.trim();
             if (typeof saved.darkMode === 'boolean') state.darkMode = saved.darkMode;
+            if (['light', 'dark', 'auto'].includes(saved.themeMode)) {
+              state.themeMode = saved.themeMode;
+            } else if (typeof saved.darkMode === 'boolean') {
+              state.themeMode = saved.darkMode ? 'dark' : 'light';
+            }
             if (saved.syncConfig) state.syncConfig = Object.assign(state.syncConfig, saved.syncConfig);
             if (saved.geminiConfig) state.geminiConfig = Object.assign(state.geminiConfig, saved.geminiConfig);
             if (typeof saved.pendingChanges === 'number') state.pendingChanges = saved.pendingChanges;
@@ -2014,6 +2024,7 @@
             jobs: state.jobs,
             crewList: state.crewList,
             appTitle: state.appTitle,
+            themeMode: state.themeMode,
             darkMode: state.darkMode,
             syncConfig: state.syncConfig,
             geminiConfig: state.geminiConfig,
@@ -2062,13 +2073,23 @@
       }
 
       // Theme
+      function isNightTimeNow() {
+        const h = new Date().getHours();
+        return h >= 18 || h < 6;
+      }
+
       function applyTheme() {
+        if (state.themeMode === 'auto') {
+          state.darkMode = isNightTimeNow();
+        } else {
+          state.darkMode = state.themeMode === 'dark';
+        }
         document.documentElement.classList.toggle('dark', state.darkMode);
         document.body.classList.toggle('dark', state.darkMode);
         document.getElementById('themeColorMeta').setAttribute('content', state.darkMode ? '#000000' : '#F2F2F7');
-        const sw = document.getElementById('darkModeSwitch');
-        sw.classList.toggle('on', state.darkMode);
-        sw.setAttribute('aria-checked', String(state.darkMode));
+        document.querySelectorAll('#themeModeSeg [data-thememode]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.thememode === state.themeMode);
+        });
         const brand = (state.appTitle || 'ShootCal').trim();
         document.title = brand + ' — Lịch Quay Chụp iOS';
         if (state.activeTab === 'calendar') {
@@ -4173,8 +4194,11 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           stopWakeWordListener(false);
-        } else if (state.wakeWordEnabled && voiceState === 'idle') {
-          setTimeout(() => startWakeWordListener(), 500);
+        } else {
+          if (state.themeMode === 'auto') applyTheme();
+          if (state.wakeWordEnabled && voiceState === 'idle') {
+            setTimeout(() => startWakeWordListener(), 500);
+          }
         }
       });
 
@@ -4261,9 +4285,10 @@
         document.getElementById('openAddJobBtn').addEventListener('click', () => openJobForm(null, state.selectedDate));
         document.getElementById('addForSelectedDayBtn').addEventListener('click', () => openJobForm(null, state.selectedDate));
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
-          state.darkMode = !state.darkMode;
+          state.themeMode = state.darkMode ? 'light' : 'dark';
           persistState(false);
           applyTheme();
+          showToast(state.darkMode ? 'Đã chuyển sang chế độ Tối' : 'Đã chuyển sang chế độ Sáng');
         });
         document.getElementById('syncStatusPill').addEventListener('click', () => {
           if (isCloudConfigured() && navigator.onLine) syncWithCloud(false);
@@ -4568,11 +4593,23 @@
           showToast('Đã đổi tên ứng dụng thành: ' + val);
         });
 
-        document.getElementById('darkModeSwitch').addEventListener('click', () => {
-          state.darkMode = !state.darkMode;
-          persistState(false);
-          applyTheme();
+        document.querySelectorAll('#themeModeSeg [data-thememode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.themeMode = btn.dataset.thememode;
+            persistState(false);
+            applyTheme();
+            const labels = {
+              light: 'Đã bật chế độ Sáng',
+              dark: 'Đã bật chế độ Tối',
+              auto: 'Đã bật tự động theo giờ (Sáng 6h–18h, Tối 18h–6h)'
+            };
+            showToast(labels[state.themeMode] || 'Đã đổi giao diện');
+          });
         });
+
+        setInterval(() => {
+          if (state.themeMode === 'auto') applyTheme();
+        }, 60000);
 
         document.getElementById('saveSyncConfigBtn').addEventListener('click', () => {
           state.syncConfig.memberName = document.getElementById('syncMemberName').value.trim() || 'Thành viên';
