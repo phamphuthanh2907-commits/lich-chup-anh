@@ -408,6 +408,59 @@
       color: #FFFFFF;
     }
 
+    .day-lunar {
+      font-size: 9.5px;
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--text-tertiary);
+      margin-bottom: 2px;
+      letter-spacing: -0.2px;
+    }
+    @media (max-width: 639px) {
+      .day-lunar { font-size: 8.5px; }
+    }
+    .day-cell.wedding-good {
+      background: rgba(255, 204, 0, 0.22);
+    }
+    .day-cell.wedding-good:hover {
+      background: rgba(255, 204, 0, 0.34);
+    }
+    body.dark .day-cell.wedding-good {
+      background: rgba(255, 214, 10, 0.20);
+    }
+    .day-cell.wedding-good .day-lunar {
+      color: #9A6700;
+      font-weight: 500;
+    }
+    body.dark .day-cell.wedding-good .day-lunar {
+      color: #FFD60A;
+    }
+    .day-cell.wedding-weekend {
+      background: rgba(52, 199, 89, 0.22);
+    }
+    .day-cell.wedding-weekend:hover {
+      background: rgba(52, 199, 89, 0.34);
+    }
+    body.dark .day-cell.wedding-weekend {
+      background: rgba(48, 209, 88, 0.22);
+    }
+    .day-cell.wedding-weekend .day-lunar {
+      color: #197A32;
+      font-weight: 500;
+    }
+    body.dark .day-cell.wedding-weekend .day-lunar {
+      color: #30D158;
+    }
+    .chip.lunar-on {
+      background: rgba(255, 204, 0, 0.22);
+      color: #8A5A00;
+      border-color: rgba(255, 180, 0, 0.55);
+    }
+    body.dark .chip.lunar-on {
+      background: rgba(255, 214, 10, 0.2);
+      color: #FFD60A;
+      border-color: rgba(255, 214, 10, 0.45);
+    }
     .day-dots {
       display: flex;
       align-items: center;
@@ -1206,12 +1259,13 @@
           </div>
         </div>
 
-        <!-- Payment & Crew Filter Chips -->
+        <!-- Payment & Lunar/Wedding Filter Chips -->
         <div class="filter-chips" id="calendarFilters">
           <button type="button" class="chip active" data-payfilter="all">Tất cả</button>
           <button type="button" class="chip" data-payfilter="unpaid"><span class="chip-dot" style="background:var(--ios-orange)"></span>Chờ TT</button>
           <button type="button" class="chip" data-payfilter="deposit"><span class="chip-dot" style="background:var(--ios-blue)"></span>Trả 1 phần</button>
           <button type="button" class="chip" data-payfilter="paid"><span class="chip-dot" style="background:var(--ios-green)"></span>Đã TT</button>
+          <button type="button" class="chip lunar-on" id="toggleLunarWeddingBtn" aria-pressed="true">💍 Ngày cưới tốt</button>
         </div>
 
         <div class="calendar-layout" id="calendarLayout">
@@ -1222,6 +1276,10 @@
                 <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
               </div>
               <div class="days-grid" id="daysGrid"></div>
+              <div id="lunarLegend" style="display:flex; flex-wrap:wrap; gap:10px; padding:6px 12px 10px; font-size:11px; color:var(--text-secondary); border-top:1px solid var(--separator);">
+                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(255,204,0,0.45); display:inline-block;"></span>Ngày rất tốt cưới hỏi</span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(52,199,89,0.45); display:inline-block;"></span>Rất tốt + T7/CN</span>
+              </div>
             </div>
 
             <div class="ios-card" id="weekViewCard" style="display:none;">
@@ -1466,7 +1524,7 @@
                 <div class="settings-row-title">Phiên bản ShootCal</div>
                 <div class="settings-row-sub">Bản PWA tối ưu iOS &amp; Gemini AI</div>
               </div>
-              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.4</span>
+              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.6</span>
             </div>
             <div class="settings-row">
               <div>
@@ -1845,7 +1903,7 @@
       'use strict';
 
       const STORAGE_KEY = 'shootcal_ios_pwa_v1';
-      const APP_VERSION = 'v2.4';
+      const APP_VERSION = 'v2.6';
 
       const CATEGORY_COLORS = {
         'Chụp ảnh': '#007AFF',
@@ -1869,6 +1927,147 @@
       };
 
       const WEEKDAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+      // Vietnamese Lunar Calendar (Ho Ngoc Duc algorithm, UTC+7) & Auspicious Wedding Day Evaluator
+      function jdFromDate(dd, mm, yy) {
+        const a = Math.floor((14 - mm) / 12);
+        const y = yy + 4800 - a;
+        const m = mm + 12 * a - 3;
+        let jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+        if (jd < 2299161) {
+          jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
+        }
+        return jd;
+      }
+
+      function getNewMoonDay(k, timeZone) {
+        const T = k / 1236.85;
+        const T2 = T * T;
+        const T3 = T2 * T;
+        const dr = Math.PI / 180;
+        let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+        Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+        const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+        const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+        const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+        let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+        C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr) - 0.0004 * Math.sin(dr * 3 * Mpr);
+        C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr)) - 0.0074 * Math.sin(dr * (M - Mpr));
+        C1 = C1 + 0.0004 * Math.sin(dr * (2 * F + M)) - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+        C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+        const deltat = (T < -11)
+          ? (0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3)
+          : (-0.000278 + 0.000265 * T + 0.000262 * T2);
+        return Math.floor(Jd1 + C1 - deltat + 0.5 + timeZone / 24);
+      }
+
+      function getSunLongitude(jdn, timeZone) {
+        const T = (jdn - 2451545.5 - timeZone / 24) / 36525;
+        const T2 = T * T;
+        const dr = Math.PI / 180;
+        const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+        const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+        let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+        DL = DL + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+        let L = (L0 + DL) * dr;
+        L = L - Math.PI * 2 * Math.floor(L / (Math.PI * 2));
+        return Math.floor(L / Math.PI * 6);
+      }
+
+      function getLunarMonth11(yy, timeZone) {
+        const off = jdFromDate(31, 12, yy) - 2415021;
+        const k = Math.floor(off / 29.530588853);
+        let nm = getNewMoonDay(k, timeZone);
+        if (getSunLongitude(nm, timeZone) >= 9) nm = getNewMoonDay(k - 1, timeZone);
+        return nm;
+      }
+
+      function getLeapMonthOffset(a11, timeZone) {
+        const k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+        let last = 0, i = 1;
+        let arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+        do {
+          last = arc;
+          i++;
+          arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+        } while (arc !== last && i < 14);
+        return i - 1;
+      }
+
+      const lunarCache = new Map();
+      function getVietnameseLunar(dd, mm, yy) {
+        const key = yy + '-' + mm + '-' + dd;
+        if (lunarCache.has(key)) return lunarCache.get(key);
+
+        const tz = 7;
+        const dayNumber = jdFromDate(dd, mm, yy);
+        const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+        let monthStart = getNewMoonDay(k + 1, tz);
+        if (monthStart > dayNumber) monthStart = getNewMoonDay(k, tz);
+
+        let a11 = getLunarMonth11(yy, tz);
+        let b11 = a11;
+        let lunarYear;
+        if (a11 >= monthStart) {
+          lunarYear = yy;
+          a11 = getLunarMonth11(yy - 1, tz);
+        } else {
+          lunarYear = yy + 1;
+          b11 = getLunarMonth11(yy + 1, tz);
+        }
+
+        const lunarDay = dayNumber - monthStart + 1;
+        const diff = Math.floor((monthStart - a11) / 29);
+        let lunarLeap = 0;
+        let lunarMonth = diff + 11;
+        if (b11 - a11 > 365) {
+          const leapMonthDiff = getLeapMonthOffset(a11, tz);
+          if (diff >= leapMonthDiff) {
+            lunarMonth = diff + 10;
+            if (diff === leapMonthDiff) lunarLeap = 1;
+          }
+        }
+        if (lunarMonth > 12) lunarMonth -= 12;
+        if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+
+        // Chi of day: (dayNumber + 1) % 12 -> 0:Tý,1:Sửu,2:Dần,3:Mão,4:Thìn,5:Tỵ,6:Ngọ,7:Mùi,8:Thân,9:Dậu,10:Tuất,11:Hợi
+        const dayChi = (dayNumber + 1) % 12;
+        // Hoàng Đạo stars by lunarMonth (1..12) and dayChi: Thanh Long (0), Minh Đường (1), Kim Quỹ (4), Bảo Quang (5), Ngọc Đường (7), Tư Mệnh (10)
+        const hoangDaoStartChi = [0, 2, 4, 6, 8, 10, 0, 2, 4, 6, 8, 10][lunarMonth - 1];
+        const starOffset = (dayChi - hoangDaoStartChi + 12) % 12;
+        // Best wedding Hoang Dao stars: Thanh Long (0), Minh Đường (1), Kim Quỹ (4), Bảo Quang (5), Ngọc Đường (7), Tư Mệnh (10)
+        const isHoangDao = [0, 1, 4, 5, 7, 10].includes(starOffset);
+        // Specifically top wedding stars (Thanh Long, Minh Đường, Kim Quỹ, Ngọc Đường, Tư Mệnh)
+        const isTopWeddingStar = [0, 1, 4, 7, 10].includes(starOffset);
+
+        // Avoid traditional taboo days for weddings: Tam Nương (3,7,13,18,22,27), Nguyệt Kỵ (5,14,23), Dương Công Kỵ
+        const isTamNuong = [3, 7, 13, 18, 22, 27].includes(lunarDay);
+        const isNguyetKy = [5, 14, 23].includes(lunarDay);
+        const duongCongKy = {
+          1:[13], 2:[11], 3:[9], 4:[7], 5:[5], 6:[3],
+          7:[1,29], 8:[27], 9:[25], 10:[23], 11:[21], 12:[19]
+        };
+        const isDuongCong = (duongCongKy[lunarMonth] || []).includes(lunarDay);
+        // Sát Chủ (by month Chi) & Thọ Tử
+        const satChuChi = [5, 0, 7, 3, 8, 10, 1, 11, 6, 9, 2, 4][lunarMonth - 1]; // Tỵ,Tý,Mùi,Mão,Thân,Tuất,Sửu,Hợi,Ngọ,Dậu,Dần,Thìn
+        const thoTuChi = [10, 4, 11, 5, 0, 6, 1, 7, 2, 8, 3, 9][lunarMonth - 1];
+
+        const isVeryGoodWedding = Boolean(
+          isHoangDao && isTopWeddingStar &&
+          !isTamNuong && !isNguyetKy && !isDuongCong &&
+          dayChi !== satChuChi && dayChi !== thoTuChi
+        );
+
+        const res = {
+          day: lunarDay,
+          month: lunarMonth,
+          year: lunarYear,
+          leap: lunarLeap,
+          isVeryGoodWedding
+        };
+        lunarCache.set(key, res);
+        return res;
+      }
 
       function toDateStr(d) {
         const y = d.getFullYear();
@@ -1956,6 +2155,7 @@
         appTitle: 'ShootCal',
         themeMode: 'auto',
         darkMode: false,
+        showLunarWedding: true,
         syncConfig: {
           memberName: 'Thợ chính',
           roomCode: '',
@@ -1999,6 +2199,7 @@
             if (Array.isArray(saved.crewList) && saved.crewList.length) state.crewList = saved.crewList;
             if (typeof saved.appTitle === 'string' && saved.appTitle.trim()) state.appTitle = saved.appTitle.trim();
             if (typeof saved.darkMode === 'boolean') state.darkMode = saved.darkMode;
+            if (typeof saved.showLunarWedding === 'boolean') state.showLunarWedding = saved.showLunarWedding;
             if (['light', 'dark', 'auto'].includes(saved.themeMode)) {
               state.themeMode = saved.themeMode;
             } else if (typeof saved.darkMode === 'boolean') {
@@ -2026,6 +2227,7 @@
             appTitle: state.appTitle,
             themeMode: state.themeMode,
             darkMode: state.darkMode,
+            showLunarWedding: state.showLunarWedding,
             syncConfig: state.syncConfig,
             geminiConfig: state.geminiConfig,
             pendingChanges: state.pendingChanges,
@@ -2239,6 +2441,15 @@
         const listPane = document.getElementById('listViewPane');
         const agendaPane = document.getElementById('dayAgendaPane');
 
+        const lunarBtn = document.getElementById('toggleLunarWeddingBtn');
+        if (lunarBtn) {
+          lunarBtn.classList.toggle('lunar-on', state.showLunarWedding);
+          lunarBtn.setAttribute('aria-pressed', String(state.showLunarWedding));
+        }
+        const lunarLegend = document.getElementById('lunarLegend');
+        if (lunarLegend) {
+          lunarLegend.style.display = state.showLunarWedding ? 'flex' : 'none';
+        }
         monthCard.style.display = state.calMode === 'month' ? 'block' : 'none';
         weekCard.style.display = state.calMode === 'week' ? 'block' : 'none';
         listPane.style.display = state.calMode === 'list' ? 'block' : 'none';
@@ -2273,12 +2484,20 @@
             const dayJobs = jobsByDate[dStr] || [];
             const conflictIds = dayJobs.length > 1 ? getConflictsForDate(dStr).conflictIds : new Set();
 
+            const dow = d.getDay(); // 0 = CN, 6 = T7
+            const isWeekend = (dow === 0 || dow === 6);
+            const lunar = getVietnameseLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+            const weddingClass = (state.showLunarWedding && lunar.isVeryGoodWedding)
+              ? (isWeekend ? ' wedding-weekend' : ' wedding-good')
+              : '';
+
             const cell = document.createElement('button');
             cell.type = 'button';
             cell.className = 'day-cell' +
               (isOther ? ' other-month' : '') +
               (dStr === todayStr ? ' today' : '') +
-              (dStr === state.selectedDate ? ' selected' : '');
+              (dStr === state.selectedDate ? ' selected' : '') +
+              weddingClass;
             cell.dataset.date = dStr;
 
             let dotsHtml = '';
@@ -2288,9 +2507,12 @@
               dotsHtml += '<span class="event-dot" style="background:' + dotColor + '"></span>';
             });
 
+            const lunarHtml = '<span class="day-lunar">' + lunar.day + '/' + lunar.month + '</span>';
+
             cell.innerHTML =
               (conflictIds.size > 0 ? '<span class="conflict-badge-dot" title="Có lịch trùng giờ">!</span>' : '') +
               '<span class="day-num">' + d.getDate() + '</span>' +
+              lunarHtml +
               '<div class="day-dots">' + dotsHtml + '</div>';
 
             cell.addEventListener('click', () => {
@@ -2364,8 +2586,11 @@
           const dayJobs = (jobsByDate[state.selectedDate] || [])
             .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
           const dayTotal = dayJobs.reduce((sum, j) => sum + (Number(j.price) || 0), 0);
+          const selLunar = getVietnameseLunar(selDate.getDate(), selDate.getMonth() + 1, selDate.getFullYear());
+          const lunarNote = ' • Âm ' + selLunar.day + '/' + selLunar.month +
+            (state.showLunarWedding && selLunar.isVeryGoodWedding ? ' (Ngày rất tốt cưới hỏi)' : '');
           document.getElementById('selectedDateSub').textContent =
-            dayJobs.length + ' lịch' + (dayTotal > 0 ? ' • Tổng gói ' + formatVND(dayTotal) : '');
+            dayJobs.length + ' lịch' + (dayTotal > 0 ? ' • Tổng gói ' + formatVND(dayTotal) : '') + lunarNote;
 
           const { conflictIds, pairs } = getConflictsForDate(state.selectedDate);
           const conflictWrap = document.getElementById('dayConflictBanner');
@@ -4337,6 +4562,14 @@
             if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear += 1; }
           }
           renderCalendar();
+        });
+
+        // Toggle Lunar & Wedding Day Highlight
+        document.getElementById('toggleLunarWeddingBtn').addEventListener('click', () => {
+          state.showLunarWedding = !state.showLunarWedding;
+          persistState(false);
+          renderCalendar();
+          showToast(state.showLunarWedding ? 'Đã bật tô màu Ngày cưới tốt' : 'Đã tắt tô màu Ngày cưới tốt');
         });
 
         // Payment filter chips
