@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shootcal-pwa-v21';
+const CACHE_NAME = 'shootcal-pwa-v23';
 const ASSETS = [
   './',
   './index.html',

@@ -1600,7 +1600,7 @@
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
                 <button type="button" class="text-btn" id="openWhatsNewBtn" style="font-size:12px; padding:4px 8px;">Có gì mới?</button>
-                <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v3.1</span>
+                <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v3.0</span>
               </div>
             </div>
             <div class="settings-row">
@@ -1722,7 +1722,7 @@
             <div class="form-row">
               <div class="form-row-inline">
                 <div>
-                  <label class="form-label" for="fPrice">Tổng giá gói (VNĐ)</label>
+                  <label class="form-label" for="fPrice">Giá gói cơ bản (VNĐ)</label>
                   <input type="number" class="form-input" id="fPrice" min="0" step="50000" placeholder="0" />
                 </div>
                 <div>
@@ -1738,19 +1738,31 @@
             <div class="form-row">
               <div class="form-row-inline">
                 <div>
-                  <label class="form-label" for="fDeposit">Số tiền đã cọc (VNĐ)</label>
+                  <label class="form-label" for="fExtraFee">Chi phí phát sinh (tính khách)</label>
+                  <input type="number" class="form-input" id="fExtraFee" min="0" step="50000" placeholder="Thêm giờ, flycam..." />
+                </div>
+                <div>
+                  <label class="form-label" for="fTravelFee">Tiền di chuyển (tính khách)</label>
+                  <input type="number" class="form-input" id="fTravelFee" min="0" step="50000" placeholder="Xăng xe, đi tỉnh..." />
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-row-inline">
+                <div>
+                  <label class="form-label" for="fDeposit">Số tiền đã cọc / trả trước</label>
                   <input type="number" class="form-input" id="fDeposit" min="0" step="50000" placeholder="0" />
                 </div>
                 <div>
-                  <label class="form-label" for="fExpense">Chi phí phát sinh (VNĐ)</label>
-                  <input type="number" class="form-input" id="fExpense" min="0" step="50000" placeholder="Thuê máy, thợ phụ..." />
+                  <label class="form-label" for="fExpense">Chi phí nội bộ (thợ phụ, thuê đồ)</label>
+                  <input type="number" class="form-input" id="fExpense" min="0" step="50000" placeholder="0" />
                 </div>
               </div>
-              <div id="fFinancePreview" style="font-size:12px; color:var(--text-secondary); margin-top:4px;"></div>
+              <div id="fFinancePreview" style="font-size:12px; color:var(--text-secondary); margin-top:4px; line-height:1.45;"></div>
             </div>
             <div class="form-row">
-              <label class="form-label" for="fExpenseNote">Chi tiết chi phí (nếu có)</label>
-              <input type="text" class="form-input" id="fExpenseNote" placeholder="VD: Công thợ phụ 600k, thuê đèn 200k" />
+              <label class="form-label" for="fExpenseNote">Ghi chú chi phí (nếu có)</label>
+              <input type="text" class="form-input" id="fExpenseNote" placeholder="VD: Phát sinh thêm 1h chụp, xăng xe Hội An..." />
             </div>
           </div>
 
@@ -2002,27 +2014,37 @@
 
       const STORAGE_KEY = 'shootcal_ios_pwa_v1';
       const LAST_SEEN_VERSION_KEY = 'shootcal_last_seen_version';
-      const APP_VERSION = 'v3.1';
+      const APP_VERSION = 'v3.0';
       const DEFAULT_DEADLINE_DAYS = 14;
       const CHANGELOG_LATEST = {
-        version: 'v3.1',
-        headline: 'Cập nhật ShootCal v3.1',
-        subtitle: 'Tự động hóa tiến độ hậu kỳ & hạn trả sản phẩm',
+        version: 'v3.0',
+        headline: 'Cập nhật ShootCal v3.0',
+        subtitle: 'Tổng hợp toàn bộ tính năng mới đã nâng cấp',
         items: [
           {
-            icon: '⏩',
-            title: 'Tự chuyển Chờ chụp → Đang hậu kỳ',
-            desc: 'Qua ngày chụp, job đang ở trạng thái Chờ chụp sẽ tự động chuyển sang Đang hậu kỳ để bạn không bỏ sót.'
+            icon: '🎨',
+            title: 'Tô 3 màu ngày Đỏ / Xanh lá / Vàng',
+            desc: 'Chạm vào ngày bất kỳ rồi chọn chấm màu cạnh nút + Thêm. Ngày tô Đỏ cảnh báo trước 3 ngày, ngày tô Vàng cảnh báo trước 1 ngày.'
           },
           {
-            icon: '📅',
-            title: 'Hạn trả mặc định 14 ngày',
-            desc: 'Tự động đặt hạn trả là +14 ngày sau ngày chụp cho cả job mới và các job cũ đang Chờ chụp / chưa có hạn.'
+            icon: '⏩',
+            title: 'Tự chuyển hậu kỳ & Hạn trả 14 ngày',
+            desc: 'Qua ngày chụp, job Chờ chụp tự chuyển sang Đang hậu kỳ và tự đặt hạn trả mặc định +14 ngày.'
           },
           {
             icon: '📦',
-            title: 'Thêm "Đã giao file" & "Đã gửi sản phẩm"',
-            desc: 'Tách riêng "Đã giao file" (khi bạn không tự hậu kỳ) và "Đã gửi sản phẩm" (khi hoàn tất giao khách).'
+            title: 'Tách "Đã giao file" & "Đã gửi sản phẩm"',
+            desc: 'Phân biệt rõ job bạn chỉ giao file thô (không tự hậu kỳ) với job bạn tự hoàn thiện gửi khách.'
+          },
+          {
+            icon: '🧾',
+            title: 'Chi phí phát sinh & Tiền di chuyển',
+            desc: 'Cộng thẳng 2 khoản này vào Tổng tính khách, tự cập nhật phần còn nợ, doanh thu và tin nhắn báo giá.'
+          },
+          {
+            icon: '✨',
+            title: 'Thông báo Có gì mới tự động',
+            desc: 'Tự động hiển thị tóm tắt nâng cấp 1 lần duy nhất mỗi khi bạn cập nhật app lên phiên bản mới.'
           }
         ]
       };
@@ -2276,16 +2298,20 @@
         return aStart < bEnd && bStart < aEnd;
       }
 
+      function getJobTotalPrice(job) {
+        return (Number(job.price) || 0) + (Number(job.extraFee) || 0) + (Number(job.travelFee) || 0);
+      }
+
       function getCollectedAmount(job) {
-        const price = Number(job.price) || 0;
-        if (job.paymentStatus === 'paid') return price;
-        if (job.paymentStatus === 'deposit') return Math.min(price, Number(job.deposit) || 0);
+        const total = getJobTotalPrice(job);
+        if (job.paymentStatus === 'paid') return total;
+        if (job.paymentStatus === 'deposit') return Math.min(total, Number(job.deposit) || 0);
         return 0;
       }
 
       function getRemainingAmount(job) {
-        const price = Number(job.price) || 0;
-        return Math.max(0, price - getCollectedAmount(job));
+        const total = getJobTotalPrice(job);
+        return Math.max(0, total - getCollectedAmount(job));
       }
 
       function buildSampleJobs() {
@@ -2746,7 +2772,7 @@
 
           const dayJobs = (jobsByDate[state.selectedDate] || [])
             .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
-          const dayTotal = dayJobs.reduce((sum, j) => sum + (Number(j.price) || 0), 0);
+          const dayTotal = dayJobs.reduce((sum, j) => sum + getJobTotalPrice(j), 0);
           const selLunar = getVietnameseLunar(selDate.getDate(), selDate.getMonth() + 1, selDate.getFullYear());
           const activeColor = state.dayColors[state.selectedDate] || '';
           const colorNames = { red: 'Đỏ', green: 'Xanh lá', yellow: 'Vàng' };
@@ -2824,7 +2850,7 @@
               (isConflict ? '<span class="pill pill-overdue">Trùng giờ</span>' : '') +
             '</div>' +
             '<div class="job-finance-row">' +
-              '<span>Tổng: <strong class="price-strong">' + formatVND(job.price) + '</strong></span>' +
+              '<span>Tổng: <strong class="price-strong">' + formatVND(getJobTotalPrice(job)) + '</strong></span>' +
               (remaining > 0
                 ? '<span class="owe-text">Đã thu ' + formatShortVND(collected) + ' • Còn ' + formatVND(remaining) + '</span>'
                 : '<span class="paid-text">✓ Đã thu đủ</span>') +
@@ -2953,7 +2979,7 @@
       function renderPending() {
         const unpaidJobs = state.jobs.filter(j => j.paymentStatus === 'unpaid');
         const partialJobs = state.jobs.filter(j => j.paymentStatus === 'deposit' && getRemainingAmount(j) > 0);
-        const unpaidSum = unpaidJobs.reduce((s, j) => s + (Number(j.price) || 0), 0);
+        const unpaidSum = unpaidJobs.reduce((s, j) => s + getJobTotalPrice(j), 0);
         const partialRemSum = partialJobs.reduce((s, j) => s + getRemainingAmount(j), 0);
 
         const badge = document.getElementById('pendingBadge');
@@ -2999,7 +3025,7 @@
               '<div class="job-meta">' +
                 (job.client ? '<span>👤 ' + escapeHtml(job.client) + '</span>' : '') +
                 '<span>📅 ' + parseDateStr(job.date).toLocaleDateString('vi-VN') + '</span>' +
-                '<span>Tổng gói: ' + formatVND(job.price) + (collected > 0 ? ' (Đã trả ' + formatShortVND(collected) + ')' : '') + '</span>' +
+                '<span>Tổng tính khách: ' + formatVND(getJobTotalPrice(job)) + (collected > 0 ? ' (Đã trả ' + formatShortVND(collected) + ')' : '') + '</span>' +
               '</div>' +
               '<div class="job-badges">' +
                 '<span class="pill ' + (isUnpaid ? 'pill-unpaid' : 'pill-deposit') + '">' + PAY_LABELS[job.paymentStatus] + '</span>' +
@@ -3016,7 +3042,7 @@
           card.querySelector('.btn-pay-full').addEventListener('click', (e) => {
             e.stopPropagation();
             job.paymentStatus = 'paid';
-            job.deposit = Number(job.price) || 0;
+            job.deposit = getJobTotalPrice(job);
             job.updatedAt = new Date().toISOString();
             persistState(true);
             renderAll();
@@ -3039,13 +3065,13 @@
         const job = state.jobs.find(j => j.id === jobId);
         if (!job) return;
         state.partialPayJobId = jobId;
-        const price = Number(job.price) || 0;
+        const price = getJobTotalPrice(job);
         const currentPaid = getCollectedAmount(job);
         const suggested = currentPaid > 0 ? currentPaid : Math.round(price * 0.3);
 
         document.getElementById('partialPayJobInfo').innerHTML =
           '<strong style="color:var(--text);">' + escapeHtml(job.title) + '</strong><br/>' +
-          'Tổng giá gói: <strong>' + formatVND(price) + '</strong>' +
+          'Tổng tính khách: <strong>' + formatVND(price) + '</strong>' +
           (currentPaid > 0 ? ' • Hiện đã thu: ' + formatVND(currentPaid) : '');
         const input = document.getElementById('partialPayAmount');
         input.value = suggested > 0 ? suggested : '';
@@ -3061,7 +3087,7 @@
       function updatePartialPayPreview() {
         const job = state.jobs.find(j => j.id === state.partialPayJobId);
         if (!job) return;
-        const price = Number(job.price) || 0;
+        const price = getJobTotalPrice(job);
         const amt = Math.max(0, Number(document.getElementById('partialPayAmount').value) || 0);
         const rem = Math.max(0, price - amt);
         document.getElementById('partialPayPreview').textContent =
@@ -3073,7 +3099,7 @@
       function savePartialPayment() {
         const job = state.jobs.find(j => j.id === state.partialPayJobId);
         if (!job) return;
-        const price = Number(job.price) || 0;
+        const price = getJobTotalPrice(job);
         const amt = Math.max(0, Number(document.getElementById('partialPayAmount').value) || 0);
         if (amt <= 0) {
           showToast('Vui lòng nhập số tiền lớn hơn 0');
@@ -3109,7 +3135,7 @@
           return true;
         });
 
-        const totalContract = periodJobs.reduce((s, j) => s + (Number(j.price) || 0), 0);
+        const totalContract = periodJobs.reduce((s, j) => s + getJobTotalPrice(j), 0);
         const totalCollected = periodJobs.reduce((s, j) => s + getCollectedAmount(j), 0);
         const totalReceivable = periodJobs.reduce((s, j) => s + getRemainingAmount(j), 0);
         const totalExpense = periodJobs.reduce((s, j) => s + (Number(j.expense) || 0), 0);
@@ -3166,7 +3192,7 @@
               markBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 job.paymentStatus = 'paid';
-                job.deposit = job.price;
+                job.deposit = getJobTotalPrice(job);
                 job.updatedAt = new Date().toISOString();
                 persistState(true);
                 renderAll();
@@ -3216,7 +3242,7 @@
           });
           months.push({
             label: 'T' + (m + 1) + '/' + String(y).slice(-2),
-            rev: mJobs.reduce((s, j) => s + (Number(j.price) || 0), 0),
+            rev: mJobs.reduce((s, j) => s + getJobTotalPrice(j), 0),
             col: mJobs.reduce((s, j) => s + getCollectedAmount(j), 0),
             exp: mJobs.reduce((s, j) => s + (Number(j.expense) || 0), 0)
           });
@@ -3317,19 +3343,23 @@
       }
 
       function updateFormFinancePreview() {
-        const price = Number(document.getElementById('fPrice').value) || 0;
+        const basePrice = Number(document.getElementById('fPrice').value) || 0;
+        const extraFee = Number(document.getElementById('fExtraFee').value) || 0;
+        const travelFee = Number(document.getElementById('fTravelFee').value) || 0;
+        const total = basePrice + extraFee + travelFee;
+
         const payStatus = document.getElementById('fPaymentStatus').value;
         const depositInput = document.getElementById('fDeposit');
         if (payStatus === 'paid') {
-          depositInput.value = price;
+          depositInput.value = total;
         } else if (payStatus === 'unpaid') {
           depositInput.value = 0;
         }
-        const collected = payStatus === 'paid' ? price : payStatus === 'deposit' ? Math.min(price, Number(depositInput.value) || 0) : 0;
-        const rem = Math.max(0, price - collected);
+        const collected = payStatus === 'paid' ? total : payStatus === 'deposit' ? Math.min(total, Number(depositInput.value) || 0) : 0;
+        const rem = Math.max(0, total - collected);
         const exp = Number(document.getElementById('fExpense').value) || 0;
-        document.getElementById('fFinancePreview').textContent =
-          'Còn khách phải thanh toán: ' + formatVND(rem) + ' • Lãi dự kiến: ' + formatVND(price - exp);
+        document.getElementById('fFinancePreview').innerHTML =
+          'Tổng tính khách: <strong>' + formatVND(total) + '</strong> • Còn phải thu: <strong style="color:var(--ios-orange);">' + formatVND(rem) + '</strong> • Lãi dự kiến: ' + formatVND(total - exp);
       }
 
       function checkFormConflict() {
@@ -3364,6 +3394,8 @@
         document.getElementById('fPhone').value = job ? (job.phone || '') : '';
         document.getElementById('fLocation').value = job ? (job.location || '') : '';
         document.getElementById('fPrice').value = job ? (job.price || 0) : '';
+        document.getElementById('fExtraFee').value = job ? (job.extraFee || 0) : 0;
+        document.getElementById('fTravelFee').value = job ? (job.travelFee || 0) : 0;
         document.getElementById('fPaymentStatus').value = job ? job.paymentStatus : 'unpaid';
         document.getElementById('fDeposit').value = job ? (job.deposit || 0) : 0;
         document.getElementById('fExpense').value = job ? (job.expense || 0) : 0;
@@ -3392,9 +3424,12 @@
         }
         const id = document.getElementById('fId').value;
         const price = Math.max(0, Number(document.getElementById('fPrice').value) || 0);
+        const extraFee = Math.max(0, Number(document.getElementById('fExtraFee').value) || 0);
+        const travelFee = Math.max(0, Number(document.getElementById('fTravelFee').value) || 0);
+        const totalForClient = price + extraFee + travelFee;
         const paymentStatus = document.getElementById('fPaymentStatus').value;
         let deposit = Math.max(0, Number(document.getElementById('fDeposit').value) || 0);
-        if (paymentStatus === 'paid') deposit = price;
+        if (paymentStatus === 'paid') deposit = totalForClient;
         if (paymentStatus === 'unpaid') deposit = 0;
 
         const payload = {
@@ -3409,6 +3444,8 @@
           phone: document.getElementById('fPhone').value.trim(),
           location: document.getElementById('fLocation').value.trim(),
           price,
+          extraFee,
+          travelFee,
           deposit,
           paymentStatus,
           expense: Math.max(0, Number(document.getElementById('fExpense').value) || 0),
@@ -3445,9 +3482,10 @@
         state.detailJobId = jobId;
 
         const phoneClean = sanitizePhone(job.phone);
+        const totalClient = getJobTotalPrice(job);
         const collected = getCollectedAmount(job);
         const remaining = getRemainingAmount(job);
-        const net = (Number(job.price) || 0) - (Number(job.expense) || 0);
+        const net = totalClient - (Number(job.expense) || 0);
         const mapUrl = job.location ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(job.location)) : '#';
 
         const body = document.getElementById('jobDetailBody');
@@ -3474,7 +3512,10 @@
           '</div>' +
 
           '<div class="settings-group" style="margin-bottom:12px;">' +
-            '<div class="settings-row"><span>Tổng giá gói</span><strong>' + formatVND(job.price) + '</strong></div>' +
+            '<div class="settings-row"><span>Giá gói cơ bản</span><strong>' + formatVND(job.price) + '</strong></div>' +
+            ((Number(job.extraFee) || 0) > 0 ? '<div class="settings-row"><span>+ Chi phí phát sinh</span><strong>' + formatVND(job.extraFee) + '</strong></div>' : '') +
+            ((Number(job.travelFee) || 0) > 0 ? '<div class="settings-row"><span>+ Tiền di chuyển</span><strong>' + formatVND(job.travelFee) + '</strong></div>' : '') +
+            '<div class="settings-row"><span><strong>Tổng tính khách</strong></span><strong style="color:var(--ios-blue);">' + formatVND(totalClient) + '</strong></div>' +
             '<div class="settings-row"><span>Đã thu (Cọc / TT)</span><strong style="color:var(--ios-green)">' + formatVND(collected) + '</strong></div>' +
             '<div class="settings-row"><span>Khách còn nợ</span><strong style="color:' + (remaining > 0 ? 'var(--ios-orange)' : 'var(--ios-green)') + '">' + formatVND(remaining) + '</strong></div>' +
             '<div class="settings-row"><div><div>Chi phí phát sinh</div><div class="settings-row-sub">' + escapeHtml(job.expenseNote || 'Không có') + '</div></div><strong>' + formatVND(job.expense) + '</strong></div>' +
@@ -3516,10 +3557,11 @@
           btn.addEventListener('click', () => {
             const val = btn.dataset.setpay;
             job.paymentStatus = val;
-            if (val === 'paid') job.deposit = job.price;
+            const tot = getJobTotalPrice(job);
+            if (val === 'paid') job.deposit = tot;
             if (val === 'unpaid') job.deposit = 0;
-            if (val === 'deposit' && (!job.deposit || job.deposit >= job.price)) {
-              job.deposit = Math.round((Number(job.price) || 0) * 0.3);
+            if (val === 'deposit' && (!job.deposit || job.deposit >= tot)) {
+              job.deposit = Math.round(tot * 0.3);
             }
             job.updatedAt = new Date().toISOString();
             persistState(true);
@@ -3565,11 +3607,15 @@
         const clientName = job.client || 'bạn';
 
         if (type === 'confirm') {
+          const totalClient = getJobTotalPrice(job);
           return 'Chào ' + clientName + ', mình gửi xác nhận lịch làm việc nhé:\n' +
             '• Gói dịch vụ: ' + job.title + ' (' + job.category + ')\n' +
             '• Thời gian: ' + job.startTime + ' – ' + job.endTime + ', ' + dateFormatted + '\n' +
             (job.location ? '• Địa điểm: ' + job.location + '\n' : '') +
-            '• Tổng chi phí: ' + formatVND(job.price) + '\n' +
+            '• Giá gói: ' + formatVND(job.price) + '\n' +
+            ((Number(job.extraFee) || 0) > 0 ? '• Chi phí phát sinh: ' + formatVND(job.extraFee) + '\n' : '') +
+            ((Number(job.travelFee) || 0) > 0 ? '• Tiền di chuyển: ' + formatVND(job.travelFee) + '\n' : '') +
+            (((Number(job.extraFee) || 0) > 0 || (Number(job.travelFee) || 0) > 0) ? '• Tổng cộng: ' + formatVND(totalClient) + '\n' : '') +
             '• Đã cọc: ' + formatVND(collected) + '\n' +
             '• Còn lại thanh toán sau buổi chụp: ' + formatVND(remaining) + '\n' +
             'Cảm ơn ' + clientName + ' đã tin tưởng ekip!';
@@ -3988,7 +4034,7 @@
             time: j.startTime + '-' + j.endTime,
             client: j.client,
             location: j.location,
-            price: j.price,
+            price: getJobTotalPrice(j),
             collected: getCollectedAmount(j),
             remaining: getRemainingAmount(j),
             paymentStatus: PAY_LABELS[j.paymentStatus],
@@ -4348,7 +4394,7 @@
           time: j.startTime + '-' + j.endTime,
           client: j.client,
           location: j.location,
-          price: j.price,
+          price: getJobTotalPrice(j),
           collected: getCollectedAmount(j),
           remaining: getRemainingAmount(j),
           paymentStatus: PAY_LABELS[j.paymentStatus],
@@ -4844,7 +4890,7 @@
             const job = state.jobs.find(j => j.id === state.partialPayJobId);
             if (!job) return;
             const pct = Number(btn.dataset.pct) || 0.3;
-            document.getElementById('partialPayAmount').value = Math.round((Number(job.price) || 0) * pct);
+            document.getElementById('partialPayAmount').value = Math.round(getJobTotalPrice(job) * pct);
             updatePartialPayPreview();
           });
         });
@@ -4879,7 +4925,7 @@
         // Job Form modal events
         document.getElementById('cancelJobFormBtn').addEventListener('click', closeJobForm);
         document.getElementById('saveJobBtn').addEventListener('click', saveJobFromForm);
-        ['fPrice', 'fPaymentStatus', 'fDeposit', 'fExpense'].forEach(id => {
+        ['fPrice', 'fExtraFee', 'fTravelFee', 'fPaymentStatus', 'fDeposit', 'fExpense'].forEach(id => {
           document.getElementById(id).addEventListener('input', updateFormFinancePreview);
           document.getElementById(id).addEventListener('change', updateFormFinancePreview);
         });
