@@ -419,47 +419,115 @@
     @media (max-width: 639px) {
       .day-lunar { font-size: 8.5px; }
     }
-    .day-cell.wedding-good {
-      background: rgba(255, 204, 0, 0.22);
+    .day-cell.mark-red {
+      background: rgba(255, 59, 48, 0.20);
     }
-    .day-cell.wedding-good:hover {
-      background: rgba(255, 204, 0, 0.34);
+    .day-cell.mark-red:hover {
+      background: rgba(255, 59, 48, 0.30);
     }
-    body.dark .day-cell.wedding-good {
-      background: rgba(255, 214, 10, 0.20);
+    body.dark .day-cell.mark-red {
+      background: rgba(255, 69, 58, 0.24);
     }
-    .day-cell.wedding-good .day-lunar {
-      color: #9A6700;
-      font-weight: 500;
+    .day-cell.mark-green {
+      background: rgba(52, 199, 89, 0.20);
     }
-    body.dark .day-cell.wedding-good .day-lunar {
-      color: #FFD60A;
+    .day-cell.mark-green:hover {
+      background: rgba(52, 199, 89, 0.30);
     }
-    .day-cell.wedding-weekend {
-      background: rgba(52, 199, 89, 0.22);
-    }
-    .day-cell.wedding-weekend:hover {
-      background: rgba(52, 199, 89, 0.34);
-    }
-    body.dark .day-cell.wedding-weekend {
+    body.dark .day-cell.mark-green {
       background: rgba(48, 209, 88, 0.22);
     }
-    .day-cell.wedding-weekend .day-lunar {
-      color: #197A32;
-      font-weight: 500;
+    .day-cell.mark-yellow {
+      background: rgba(255, 204, 0, 0.24);
     }
-    body.dark .day-cell.wedding-weekend .day-lunar {
-      color: #30D158;
+    .day-cell.mark-yellow:hover {
+      background: rgba(255, 204, 0, 0.34);
     }
-    .chip.lunar-on {
-      background: rgba(255, 204, 0, 0.22);
-      color: #8A5A00;
-      border-color: rgba(255, 180, 0, 0.55);
+    body.dark .day-cell.mark-yellow {
+      background: rgba(255, 214, 10, 0.22);
     }
-    body.dark .chip.lunar-on {
-      background: rgba(255, 214, 10, 0.2);
-      color: #FFD60A;
-      border-color: rgba(255, 214, 10, 0.45);
+
+    .color-picker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-secondary);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .color-dot-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .color-dot-btn:active { transform: scale(0.9); }
+    .color-dot-btn.active {
+      border-color: var(--text);
+      transform: scale(1.1);
+    }
+
+    .color-alert-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .color-alert-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .color-alert-banner.red {
+      background: rgba(255, 59, 48, 0.15);
+      border: 1px solid rgba(255, 59, 48, 0.42);
+      color: var(--text);
+    }
+    .color-alert-banner.red strong { color: var(--ios-red); }
+    .color-alert-banner.yellow {
+      background: rgba(255, 204, 0, 0.18);
+      border: 1px solid rgba(255, 180, 0, 0.45);
+      color: var(--text);
+    }
+    .color-alert-banner.yellow strong { color: #B27600; }
+    body.dark .color-alert-banner.yellow strong { color: #FFD60A; }
+
+    .whatsnew-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+    .whatsnew-item {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      background: var(--bg-elevated);
+      border: 1px solid var(--separator);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .whatsnew-icon {
+      font-size: 20px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .whatsnew-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .whatsnew-item-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
     }
     .day-dots {
       display: flex;
@@ -1237,6 +1305,7 @@
     </div>
 
     <main class="main-content">
+      <div id="colorAlertContainer" class="color-alert-stack" style="display:none;"></div>
       <!-- TAB 1: CALENDAR -->
       <section id="tab-calendar" class="tab-view active">
         <div class="cal-controls">
@@ -1265,7 +1334,7 @@
           <button type="button" class="chip" data-payfilter="unpaid"><span class="chip-dot" style="background:var(--ios-orange)"></span>Chờ TT</button>
           <button type="button" class="chip" data-payfilter="deposit"><span class="chip-dot" style="background:var(--ios-blue)"></span>Trả 1 phần</button>
           <button type="button" class="chip" data-payfilter="paid"><span class="chip-dot" style="background:var(--ios-green)"></span>Đã TT</button>
-          <button type="button" class="chip lunar-on" id="toggleLunarWeddingBtn" aria-pressed="true">🔥 Ngày hot cưới</button>
+
         </div>
 
         <div class="calendar-layout" id="calendarLayout">
@@ -1276,10 +1345,7 @@
                 <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
               </div>
               <div class="days-grid" id="daysGrid"></div>
-              <div id="lunarLegend" style="display:flex; flex-wrap:wrap; gap:10px; padding:6px 12px 10px; font-size:11px; color:var(--text-secondary); border-top:1px solid var(--separator);">
-                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(255,204,0,0.45); display:inline-block;"></span>Ngày hot cưới</span>
-                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(52,199,89,0.45); display:inline-block;"></span>Hot cưới + T7/CN</span>
-              </div>
+
             </div>
 
             <div class="ios-card" id="weekViewCard" style="display:none;">
@@ -1302,8 +1368,12 @@
                 <h2 class="agenda-date-title" id="selectedDateTitle">Thứ Bảy, 5 Tháng 12</h2>
                 <div class="agenda-sub" id="selectedDateSub">0 lịch chụp/quay</div>
               </div>
-              <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
-                <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="toggleDayHotBtn" title="Thêm/bớt ngày hot cưới">🔥 Hot cưới</button>
+              <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+                <div class="color-picker-pill" id="dayColorPicker" title="Tô màu ngày này">
+                  <button type="button" class="color-dot-btn" data-daycolor="red" style="background:#FF3B30;" aria-label="Tô màu đỏ (cảnh báo trước 3 ngày)"></button>
+                  <button type="button" class="color-dot-btn" data-daycolor="green" style="background:#34C759;" aria-label="Tô màu xanh lá"></button>
+                  <button type="button" class="color-dot-btn" data-daycolor="yellow" style="background:#FFCC00;" aria-label="Tô màu vàng (cảnh báo trước 1 ngày)"></button>
+                </div>
                 <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="addForSelectedDayBtn">+ Thêm</button>
               </div>
             </div>
@@ -1321,7 +1391,8 @@
           <button type="button" class="segmented-btn active" data-wf="all">Tất cả</button>
           <button type="button" class="segmented-btn" data-wf="waiting">Chờ chụp</button>
           <button type="button" class="segmented-btn" data-wf="editing">Hậu kỳ</button>
-          <button type="button" class="segmented-btn" data-wf="delivered">Đã trả</button>
+          <button type="button" class="segmented-btn" data-wf="handed_over">Giao file</button>
+          <button type="button" class="segmented-btn" data-wf="delivered">Gửi SP</button>
         </div>
 
         <div class="job-list" id="workflowJobsList"></div>
@@ -1527,7 +1598,10 @@
                 <div class="settings-row-title">Phiên bản ShootCal</div>
                 <div class="settings-row-sub">Bản PWA tối ưu iOS &amp; Gemini AI</div>
               </div>
-              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.8</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="text-btn" id="openWhatsNewBtn" style="font-size:12px; padding:4px 8px;">Có gì mới?</button>
+                <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v3.1</span>
+              </div>
             </div>
             <div class="settings-row">
               <div>
@@ -1686,7 +1760,8 @@
               <select class="form-select" id="fStage">
                 <option value="waiting">Chờ chụp</option>
                 <option value="editing">Đang hậu kỳ</option>
-                <option value="delivered">Đã trả file</option>
+                <option value="handed_over">Đã giao file</option>
+                <option value="delivered">Đã gửi sản phẩm</option>
               </select>
             </div>
             <div class="form-row">
@@ -1887,6 +1962,26 @@
     </div>
   </div>
 
+  <!-- MODAL: WHAT'S NEW ON UPDATE -->
+  <div class="modal-backdrop" id="whatsNewModal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+    <div class="ios-sheet" style="max-width:460px;">
+      <div class="sheet-header">
+        <span class="pill pill-deposit" id="whatsNewVersionPill">v3.0</span>
+        <h3 class="sheet-title" id="whatsNewTitle">Cập nhật mới</h3>
+        <button type="button" class="text-btn" id="closeWhatsNewBtn">Đóng</button>
+      </div>
+      <div class="sheet-body">
+        <div style="text-align:center; padding:6px 0 4px;">
+          <div style="font-size:32px; margin-bottom:4px;">🎉</div>
+          <div style="font-size:18px; font-weight:700;" id="whatsNewHeadline">ShootCal vừa được cập nhật!</div>
+          <div style="font-size:13px; color:var(--text-secondary); margin-top:3px;" id="whatsNewSub">Các tính năng mới trong phiên bản này</div>
+        </div>
+        <div class="whatsnew-list" id="whatsNewList"></div>
+        <button type="button" class="ios-btn ios-btn-primary" style="width:100%;" id="ackWhatsNewBtn">Đã hiểu, bắt đầu dùng</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 4: CONFIRMATION DIALOG (In-page replacement for window.confirm) -->
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="ios-sheet" style="max-width:360px;">
@@ -1906,7 +2001,31 @@
       'use strict';
 
       const STORAGE_KEY = 'shootcal_ios_pwa_v1';
-      const APP_VERSION = 'v2.8';
+      const LAST_SEEN_VERSION_KEY = 'shootcal_last_seen_version';
+      const APP_VERSION = 'v3.1';
+      const DEFAULT_DEADLINE_DAYS = 14;
+      const CHANGELOG_LATEST = {
+        version: 'v3.1',
+        headline: 'Cập nhật ShootCal v3.1',
+        subtitle: 'Tự động hóa tiến độ hậu kỳ & hạn trả sản phẩm',
+        items: [
+          {
+            icon: '⏩',
+            title: 'Tự chuyển Chờ chụp → Đang hậu kỳ',
+            desc: 'Qua ngày chụp, job đang ở trạng thái Chờ chụp sẽ tự động chuyển sang Đang hậu kỳ để bạn không bỏ sót.'
+          },
+          {
+            icon: '📅',
+            title: 'Hạn trả mặc định 14 ngày',
+            desc: 'Tự động đặt hạn trả là +14 ngày sau ngày chụp cho cả job mới và các job cũ đang Chờ chụp / chưa có hạn.'
+          },
+          {
+            icon: '📦',
+            title: 'Thêm "Đã giao file" & "Đã gửi sản phẩm"',
+            desc: 'Tách riêng "Đã giao file" (khi bạn không tự hậu kỳ) và "Đã gửi sản phẩm" (khi hoàn tất giao khách).'
+          }
+        ]
+      };
 
       const CATEGORY_COLORS = {
         'Chụp ảnh': '#007AFF',
@@ -1926,7 +2045,8 @@
       const STAGE_LABELS = {
         waiting: 'Chờ chụp',
         editing: 'Đang hậu kỳ',
-        delivered: 'Đã trả file'
+        handed_over: 'Đã giao file',
+        delivered: 'Đã gửi sản phẩm'
       };
 
       const WEEKDAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -2033,118 +2153,65 @@
         if (lunarMonth > 12) lunarMonth -= 12;
         if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
 
-        const dayCan = (dayNumber + 9) % 10; // 0:Giáp..9:Quý
-        const dayChi = (dayNumber + 1) % 12; // 0:Tý..11:Hợi
-
-        // Avoid Lunar Month 7 (Cô Hồn) and major wedding taboos
-        const isTamNuong = [3, 7, 13, 18, 22, 27].includes(lunarDay);
-        const isNguyetKy = [5, 14, 23].includes(lunarDay);
-        const duongCongKy = {
-          1:[13], 2:[11], 3:[9], 4:[7], 5:[5], 6:[3],
-          7:[1,29], 8:[27], 9:[25], 10:[23], 11:[21], 12:[19]
-        };
-        const isDuongCong = (duongCongKy[lunarMonth] || []).includes(lunarDay);
-        const satChuAmChi = [5, 0, 7, 3, 8, 10, 1, 11, 6, 9, 2, 4][lunarMonth - 1];
-        const satChuDuongChi = [1, 1, 1, 10, 10, 10, 4, 4, 4, 7, 7, 7][lunarMonth - 1]; // Sửu, Tuất, Thìn, Mùi theo quý
-        const thoTuChi = [10, 4, 11, 5, 0, 6, 1, 7, 2, 8, 3, 9][lunarMonth - 1];
-        const vangVongChi = [2, 5, 8, 11, 3, 6, 9, 0, 4, 7, 10, 1][lunarMonth - 1];
-        const trungTangCan = [0, 1, 4, 2, 3, 5, 6, 7, 4, 8, 9, 5][lunarMonth - 1];
-
-        // Hoàng Đạo & 12 Trực (approx solar-term month chi from lunarMonth: (lunarMonth + 1) % 12)
-        const hoangDaoStartChi = [0, 2, 4, 6, 8, 10, 0, 2, 4, 6, 8, 10][lunarMonth - 1];
-        const starOffset = (dayChi - hoangDaoStartChi + 12) % 12;
-        const isHoangDao = [0, 1, 4, 5, 7, 10].includes(starOffset);
-        const monthChi = (lunarMonth + 1) % 12; // Tháng 1=Dần(2), Tháng 11=Tý(0), Tháng 12=Sửu(1)
-        const trucIdx = (dayChi - monthChi + 12) % 12; // 0:Kiến,1:Trừ,2:Mãn,3:Bình,4:Định,5:Chấp,6:Phá,7:Nguy,8:Thành,9:Thu,10:Khai,11:Bế
-        const isWeddingTruc = [2, 3, 4, 8, 10].includes(trucIdx); // Mãn, Bình, Định, Thành, Khai
-
-        let score = 0;
-        if (isHoangDao) score += 3;
-        if (isWeddingTruc) score += 3;
-        if ([4, 8, 10].includes(trucIdx)) score += 2; // Định, Thành, Khai top wedding Trực
-        if ([0, 1, 4, 7].includes(starOffset)) score += 1; // Thanh Long, Minh Đường, Kim Quỹ, Ngọc Đường
-        const dowCheck = new Date(yy, mm - 1, dd).getDay();
-        if (dowCheck === 0 || dowCheck === 6) score += 1;
-
-        const isClean = (
-          lunarMonth !== 7 &&
-          !isTamNuong && !isNguyetKy && !isDuongCong &&
-          dayChi !== satChuAmChi && dayChi !== satChuDuongChi &&
-          dayChi !== thoTuChi && dayChi !== vangVongChi &&
-          dayCan !== trungTangCan
-        );
-
         const res = {
           day: lunarDay,
           month: lunarMonth,
           year: lunarYear,
-          leap: lunarLeap,
-          score: isClean ? score : -1
+          leap: lunarLeap
         };
         lunarCache.set(key, res);
         return res;
       }
 
-      // Curated "Ngày hot cưới" (Top 1-3 peak wedding days per month for 2026-2028, verified & excluding Lunar Month 7)
-      const VERIFIED_HOT_WEDDING_DATES = new Set([
-        // Tháng 12/2026 (verified from Xem Lịch Âm)
-        '2026-12-09', '2026-12-12', '2026-12-24',
-        // Năm 2027 (verified from Xem Lịch Âm; excludes Tháng 7 Âm 18/8 & 25/8)
-        '2027-01-31',
-        '2027-02-01',
-        '2027-03-16', '2027-03-28',
-        '2027-04-05', '2027-04-17',
-        '2027-05-22', '2027-05-30',
-        '2027-06-16',
-        '2027-09-06', '2027-09-12',
-        '2027-10-08', '2027-10-20',
-        '2027-11-07', '2027-11-08',
-        '2027-12-07', '2027-12-08', '2027-12-31'
-      ]);
+      function renderColorAlerts() {
+        const container = document.getElementById('colorAlertContainer');
+        if (!container) return;
+        const todayStr = toDateStr(new Date());
+        const todayDateObj = parseDateStr(todayStr);
+        const alerts = [];
 
-      const monthlyHotWeddingCache = new Map();
-      function getHotWeddingSetForMonth(yy, mm) {
-        const mKey = yy + '-' + mm;
-        if (monthlyHotWeddingCache.has(mKey)) return monthlyHotWeddingCache.get(mKey);
-
-        const result = new Set();
-        const daysInMonth = new Date(yy, mm, 0).getDate();
-
-        // Check if this month is covered by curated verified dates (2026-12 and all of 2027)
-        if ((yy === 2026 && mm === 12) || yy === 2027) {
-          for (let d = 1; d <= daysInMonth; d++) {
-            const ds = yy + '-' + String(mm).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-            if (VERIFIED_HOT_WEDDING_DATES.has(ds)) result.add(ds);
+        Object.entries(state.dayColors || {}).forEach(([dateStr, color]) => {
+          if (color !== 'red' && color !== 'yellow') return;
+          const targetDate = parseDateStr(dateStr);
+          const diffDays = Math.round((targetDate - todayDateObj) / 86400000);
+          // Red: alert throughout the 3 days before (diffDays 1..3)
+          // Yellow: alert 1 day before (diffDays === 1)
+          if (color === 'red' && diffDays >= 1 && diffDays <= 3) {
+            alerts.push({ dateStr, color, diffDays });
+          } else if (color === 'yellow' && diffDays === 1) {
+            alerts.push({ dateStr, color, diffDays });
           }
-          monthlyHotWeddingCache.set(mKey, result);
-          return result;
+        });
+
+        alerts.sort((a, b) => a.diffDays - b.diffDays);
+
+        if (!alerts.length) {
+          container.style.display = 'none';
+          container.innerHTML = '';
+          return;
         }
 
-        // For 2026 (Jan-Nov) and 2028 (Jan-Dec) and beyond: pick strictly top 2-3 highest-scoring Đại Cát Hôn Nhân days per month
-        const candidates = [];
-        for (let d = 1; d <= daysInMonth; d++) {
-          const info = getVietnameseLunar(d, mm, yy);
-          if (info.score >= 7) {
-            candidates.push({
-              ds: yy + '-' + String(mm).padStart(2, '0') + '-' + String(d).padStart(2, '0'),
-              score: info.score
-            });
-          }
-        }
-        candidates.sort((a, b) => b.score - a.score);
-        candidates.slice(0, 3).forEach(c => result.add(c.ds));
-        monthlyHotWeddingCache.set(mKey, result);
-        return result;
-      }
-
-      function isHotWeddingDate(dateStr) {
-        if (Object.prototype.hasOwnProperty.call(state.customHotWedding, dateStr)) {
-          return Boolean(state.customHotWedding[dateStr]);
-        }
-        const parts = dateStr.split('-').map(Number);
-        if (parts.length !== 3) return false;
-        const set = getHotWeddingSetForMonth(parts[0], parts[1]);
-        return set.has(dateStr);
+        container.style.display = 'flex';
+        container.innerHTML = '';
+        alerts.forEach(a => {
+          const dObj = parseDateStr(a.dateStr);
+          const dateTxt = dObj.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' });
+          const banner = document.createElement('div');
+          banner.className = 'color-alert-banner ' + a.color;
+          const icon = a.color === 'red' ? '🔴' : '🟡';
+          const colorTitle = a.color === 'red' ? 'Ngày đánh dấu ĐỎ' : 'Ngày đánh dấu VÀNG';
+          const whenTxt = a.diffDays === 1 ? 'Còn 1 ngày nữa (Ngày mai)' : 'Còn ' + a.diffDays + ' ngày nữa';
+          banner.innerHTML =
+            '<div>' + icon + ' <strong>' + colorTitle + ' (' + dateTxt + '):</strong> ' + whenTxt + '</div>' +
+            '<span style="font-size:12px; font-weight:600; color:var(--ios-blue); white-space:nowrap;">Xem →</span>';
+          banner.addEventListener('click', () => {
+            state.selectedDate = a.dateStr;
+            state.viewYear = dObj.getFullYear();
+            state.viewMonth = dObj.getMonth();
+            switchTab('calendar');
+          });
+          container.appendChild(banner);
+        });
       }
 
       function toDateStr(d) {
@@ -2233,8 +2300,7 @@
         appTitle: 'ShootCal',
         themeMode: 'auto',
         darkMode: false,
-        showLunarWedding: true,
-        customHotWedding: {},
+        dayColors: {},
         syncConfig: {
           memberName: 'Thợ chính',
           roomCode: '',
@@ -2269,6 +2335,31 @@
         msgType: 'confirm'
       };
 
+      function autoAdvanceWorkflowStages() {
+        const todayStr = toDateStr(new Date());
+        let changed = false;
+        state.jobs.forEach(job => {
+          if (!job.date) return;
+          // Apply 14-day default deadline to waiting jobs or jobs missing a deadline
+          if (!job.deadline || job.stage === 'waiting') {
+            const expected14 = addDays(job.date, DEFAULT_DEADLINE_DAYS);
+            if (!job.deadline || (job.stage === 'waiting' && job.deadline !== expected14)) {
+              job.deadline = expected14;
+              changed = true;
+            }
+          }
+          // Auto-move waiting -> editing once the shoot date has passed
+          if (job.stage === 'waiting' && job.date < todayStr) {
+            job.stage = 'editing';
+            job.updatedAt = new Date().toISOString();
+            changed = true;
+          }
+        });
+        if (changed) {
+          persistState(false);
+        }
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -2278,8 +2369,7 @@
             if (Array.isArray(saved.crewList) && saved.crewList.length) state.crewList = saved.crewList;
             if (typeof saved.appTitle === 'string' && saved.appTitle.trim()) state.appTitle = saved.appTitle.trim();
             if (typeof saved.darkMode === 'boolean') state.darkMode = saved.darkMode;
-            if (typeof saved.showLunarWedding === 'boolean') state.showLunarWedding = saved.showLunarWedding;
-            if (saved.customHotWedding && typeof saved.customHotWedding === 'object') state.customHotWedding = saved.customHotWedding;
+            if (saved.dayColors && typeof saved.dayColors === 'object') state.dayColors = saved.dayColors;
             if (['light', 'dark', 'auto'].includes(saved.themeMode)) {
               state.themeMode = saved.themeMode;
             } else if (typeof saved.darkMode === 'boolean') {
@@ -2307,8 +2397,7 @@
             appTitle: state.appTitle,
             themeMode: state.themeMode,
             darkMode: state.darkMode,
-            showLunarWedding: state.showLunarWedding,
-            customHotWedding: state.customHotWedding,
+            dayColors: state.dayColors,
             syncConfig: state.syncConfig,
             geminiConfig: state.geminiConfig,
             pendingChanges: state.pendingChanges,
@@ -2522,15 +2611,7 @@
         const listPane = document.getElementById('listViewPane');
         const agendaPane = document.getElementById('dayAgendaPane');
 
-        const lunarBtn = document.getElementById('toggleLunarWeddingBtn');
-        if (lunarBtn) {
-          lunarBtn.classList.toggle('lunar-on', state.showLunarWedding);
-          lunarBtn.setAttribute('aria-pressed', String(state.showLunarWedding));
-        }
-        const lunarLegend = document.getElementById('lunarLegend');
-        if (lunarLegend) {
-          lunarLegend.style.display = state.showLunarWedding ? 'flex' : 'none';
-        }
+
         monthCard.style.display = state.calMode === 'month' ? 'block' : 'none';
         weekCard.style.display = state.calMode === 'week' ? 'block' : 'none';
         listPane.style.display = state.calMode === 'list' ? 'block' : 'none';
@@ -2565,12 +2646,10 @@
             const dayJobs = jobsByDate[dStr] || [];
             const conflictIds = dayJobs.length > 1 ? getConflictsForDate(dStr).conflictIds : new Set();
 
-            const dow = d.getDay(); // 0 = CN, 6 = T7
-            const isWeekend = (dow === 0 || dow === 6);
             const lunar = getVietnameseLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
-            const isHot = state.showLunarWedding && isHotWeddingDate(dStr);
-            const weddingClass = isHot
-              ? (isWeekend ? ' wedding-weekend' : ' wedding-good')
+            const dayColor = state.dayColors[dStr];
+            const colorClass = (dayColor === 'red' || dayColor === 'green' || dayColor === 'yellow')
+              ? (' mark-' + dayColor)
               : '';
 
             const cell = document.createElement('button');
@@ -2579,7 +2658,7 @@
               (isOther ? ' other-month' : '') +
               (dStr === todayStr ? ' today' : '') +
               (dStr === state.selectedDate ? ' selected' : '') +
-              weddingClass;
+              colorClass;
             cell.dataset.date = dStr;
 
             let dotsHtml = '';
@@ -2669,14 +2748,13 @@
             .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
           const dayTotal = dayJobs.reduce((sum, j) => sum + (Number(j.price) || 0), 0);
           const selLunar = getVietnameseLunar(selDate.getDate(), selDate.getMonth() + 1, selDate.getFullYear());
-          const selIsHot = isHotWeddingDate(state.selectedDate);
+          const activeColor = state.dayColors[state.selectedDate] || '';
+          const colorNames = { red: 'Đỏ', green: 'Xanh lá', yellow: 'Vàng' };
           const lunarNote = ' • Âm ' + selLunar.day + '/' + selLunar.month +
-            (selIsHot ? ' • 🔥 Ngày hot cưới' : '');
-          const hotBtn = document.getElementById('toggleDayHotBtn');
-          if (hotBtn) {
-            hotBtn.textContent = selIsHot ? '✓ Đang Hot cưới' : '🔥 + Hot cưới';
-            hotBtn.style.color = selIsHot ? 'var(--ios-green)' : '';
-          }
+            (colorNames[activeColor] ? ' • Đã tô ' + colorNames[activeColor] : '');
+          document.querySelectorAll('#dayColorPicker [data-daycolor]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.daycolor === activeColor);
+          });
           document.getElementById('selectedDateSub').textContent =
             dayJobs.length + ' lịch' + (dayTotal > 0 ? ' • Tổng gói ' + formatVND(dayTotal) : '') + lunarNote;
 
@@ -2758,32 +2836,38 @@
       }
 
       // Render Tab 2: Post-Production Workflow
+      function isStageDone(stage) {
+        return stage === 'delivered' || stage === 'handed_over';
+      }
+
       function renderWorkflow() {
         const todayStr = toDateStr(new Date());
         const waitingCount = state.jobs.filter(j => j.stage === 'waiting').length;
         const editingCount = state.jobs.filter(j => j.stage === 'editing').length;
-        const deliveredCount = state.jobs.filter(j => j.stage === 'delivered').length;
-        const overdueCount = state.jobs.filter(j => j.stage !== 'delivered' && j.deadline && j.deadline < todayStr).length;
+        const doneCount = state.jobs.filter(j => isStageDone(j.stage)).length;
+        const overdueCount = state.jobs.filter(j => !isStageDone(j.stage) && j.deadline && j.deadline < todayStr).length;
 
         const badge = document.getElementById('workflowBadge');
-        if (editingCount + overdueCount > 0) {
+        if (editingCount > 0) {
           badge.textContent = String(editingCount);
-          badge.style.display = editingCount > 0 ? 'inline-flex' : 'none';
+          badge.style.display = 'inline-flex';
         } else {
           badge.style.display = 'none';
         }
 
         document.getElementById('workflowKpis').innerHTML =
           '<div class="kpi-card"><div class="kpi-label">Chờ chụp</div><div class="kpi-val" style="color:var(--ios-blue)">' + waitingCount + '</div><div class="kpi-sub">Lịch sắp tới</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Đang hậu kỳ</div><div class="kpi-val" style="color:var(--ios-purple)">' + editingCount + '</div><div class="kpi-sub">Cần chỉnh &amp; dựng</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Quá hạn trả file</div><div class="kpi-val" style="color:' + (overdueCount > 0 ? 'var(--ios-red)' : 'var(--ios-green)') + '">' + overdueCount + '</div><div class="kpi-sub">Ưu tiên xử lý</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Đã trả file</div><div class="kpi-val" style="color:var(--ios-green)">' + deliveredCount + '</div><div class="kpi-sub">Hoàn tất</div></div>';
+          '<div class="kpi-card"><div class="kpi-label">Đang hậu kỳ</div><div class="kpi-val" style="color:var(--ios-purple)">' + editingCount + '</div><div class="kpi-sub">Hạn mặc định 14 ngày</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Quá hạn</div><div class="kpi-val" style="color:' + (overdueCount > 0 ? 'var(--ios-red)' : 'var(--ios-green)') + '">' + overdueCount + '</div><div class="kpi-sub">Ưu tiên xử lý</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Giao file / Gửi SP</div><div class="kpi-val" style="color:var(--ios-green)">' + doneCount + '</div><div class="kpi-sub">Đã hoàn tất phần việc</div></div>';
 
         const list = state.jobs
           .filter(j => state.workflowFilter === 'all' || j.stage === state.workflowFilter)
           .sort((a, b) => {
-            if (a.stage === 'delivered' && b.stage !== 'delivered') return 1;
-            if (a.stage !== 'delivered' && b.stage === 'delivered') return -1;
+            const aDone = isStageDone(a.stage);
+            const bDone = isStageDone(b.stage);
+            if (aDone && !bDone) return 1;
+            if (!aDone && bDone) return -1;
             return (a.deadline || a.date).localeCompare(b.deadline || b.date);
           });
 
@@ -2798,10 +2882,15 @@
           const card = document.createElement('div');
           card.className = 'job-card';
           const accent = job.stage === 'delivered' ? 'var(--ios-green)' :
+                         job.stage === 'handed_over' ? 'var(--ios-teal)' :
                          job.stage === 'editing' ? 'var(--ios-purple)' : 'var(--ios-blue)';
 
           let deadlineBadge = '';
-          if (job.deadline && job.stage !== 'delivered') {
+          if (job.stage === 'delivered') {
+            deadlineBadge = '<span class="pill pill-paid">✓ Đã gửi sản phẩm</span>';
+          } else if (job.stage === 'handed_over') {
+            deadlineBadge = '<span class="pill pill-deposit">✓ Đã giao file</span>';
+          } else if (job.deadline) {
             const diffDays = Math.round((parseDateStr(job.deadline) - parseDateStr(todayStr)) / 86400000);
             if (diffDays < 0) {
               deadlineBadge = '<span class="pill pill-overdue">Quá hạn ' + Math.abs(diffDays) + ' ngày</span>';
@@ -2810,12 +2899,18 @@
             } else {
               deadlineBadge = '<span class="pill pill-deposit">Còn ' + diffDays + ' ngày (' + parseDateStr(job.deadline).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) + ')</span>';
             }
-          } else if (job.stage === 'delivered') {
-            deadlineBadge = '<span class="pill pill-paid">✓ Đã bàn giao</span>';
           }
 
-          const nextStage = job.stage === 'waiting' ? 'editing' : job.stage === 'editing' ? 'delivered' : null;
-          const nextLabel = job.stage === 'waiting' ? 'Bắt đầu hậu kỳ →' : job.stage === 'editing' ? 'Đánh dấu đã trả file ✓' : '';
+          let actionsHtml = '';
+          if (job.stage === 'waiting') {
+            actionsHtml =
+              '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm btn-wf-set" data-next="editing">Bắt đầu hậu kỳ</button>' +
+              '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm btn-wf-set" data-next="handed_over">Đã giao file</button>';
+          } else if (job.stage === 'editing') {
+            actionsHtml =
+              '<button type="button" class="ios-btn ios-btn-green ios-btn-sm btn-wf-set" data-next="delivered">✓ Đã gửi sản phẩm</button>' +
+              '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm btn-wf-set" data-next="handed_over">Đã giao file</button>';
+          }
 
           card.innerHTML =
             '<div class="job-accent-bar" style="background:' + accent + '"></div>' +
@@ -2831,25 +2926,21 @@
               '<div class="job-badges">' + deadlineBadge +
                 (job.link ? '<span class="pill pill-cat">🔗 Có link Drive</span>' : '') +
               '</div>' +
-              (nextStage
-                ? '<div style="margin-top:10px; display:flex; gap:8px;">' +
-                    '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm advance-stage-btn">' + nextLabel + '</button>' +
-                  '</div>'
-                : '') +
+              (actionsHtml ? '<div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">' + actionsHtml + '</div>' : '') +
             '</div>';
 
           card.addEventListener('click', () => openJobDetail(job.id));
-          const advBtn = card.querySelector('.advance-stage-btn');
-          if (advBtn) {
-            advBtn.addEventListener('click', (e) => {
+          card.querySelectorAll('.btn-wf-set').forEach(btn => {
+            btn.addEventListener('click', (e) => {
               e.stopPropagation();
+              const nextStage = btn.dataset.next;
               job.stage = nextStage;
               job.updatedAt = new Date().toISOString();
               persistState(true);
               renderAll();
               showToast('Đã chuyển sang: ' + STAGE_LABELS[nextStage]);
             });
-          }
+          });
           wrap.appendChild(card);
         });
       }
@@ -3266,7 +3357,7 @@
         document.getElementById('fTitle').value = job ? job.title : '';
         document.getElementById('fCategory').value = job ? job.category : 'Chụp ảnh';
         document.getElementById('fDate').value = job ? job.date : (presetDate || state.selectedDate);
-        document.getElementById('fDeadline').value = job ? (job.deadline || '') : addDays(presetDate || state.selectedDate, 5);
+        document.getElementById('fDeadline').value = job ? (job.deadline || '') : addDays(presetDate || state.selectedDate, DEFAULT_DEADLINE_DAYS);
         document.getElementById('fStart').value = job ? (job.startTime || '07:30') : '07:30';
         document.getElementById('fEnd').value = job ? (job.endTime || '11:30') : '11:30';
         document.getElementById('fClient').value = job ? (job.client || '') : '';
@@ -3404,7 +3495,8 @@
               '<div class="segmented" id="detailStageSeg">' +
                 '<button type="button" class="segmented-btn' + (job.stage === 'waiting' ? ' active' : '') + '" data-setstage="waiting">Chờ chụp</button>' +
                 '<button type="button" class="segmented-btn' + (job.stage === 'editing' ? ' active' : '') + '" data-setstage="editing">Hậu kỳ</button>' +
-                '<button type="button" class="segmented-btn' + (job.stage === 'delivered' ? ' active' : '') + '" data-setstage="delivered">Đã trả file</button>' +
+                '<button type="button" class="segmented-btn' + (job.stage === 'handed_over' ? ' active' : '') + '" data-setstage="handed_over">Giao file</button>' +
+                '<button type="button" class="segmented-btn' + (job.stage === 'delivered' ? ' active' : '') + '" data-setstage="delivered">Gửi SP</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -3676,7 +3768,7 @@
             if (CATEGORY_COLORS[chosen.category]) document.getElementById('fCategory').value = chosen.category;
             if (chosen.date) {
               document.getElementById('fDate').value = chosen.date;
-              document.getElementById('fDeadline').value = addDays(chosen.date, 5);
+              document.getElementById('fDeadline').value = addDays(chosen.date, DEFAULT_DEADLINE_DAYS);
             }
             document.getElementById('fStart').value = chosen.startTime || '08:00';
             document.getElementById('fEnd').value = chosen.endTime || '11:30';
@@ -3710,7 +3802,7 @@
           title: item.title || 'Lịch quay chụp mới',
           category: CATEGORY_COLORS[item.category] ? item.category : 'Chụp ảnh',
           date: dateVal,
-          deadline: addDays(dateVal, 5),
+          deadline: addDays(dateVal, DEFAULT_DEADLINE_DAYS),
           startTime: item.startTime || '08:00',
           endTime: item.endTime || '11:30',
           client: item.client || '',
@@ -3759,7 +3851,7 @@
             title: item.title || 'Lịch quay chụp mới',
             category: CATEGORY_COLORS[item.category] ? item.category : 'Chụp ảnh',
             date: dateVal,
-            deadline: addDays(dateVal, 5),
+            deadline: addDays(dateVal, DEFAULT_DEADLINE_DAYS),
             startTime: item.startTime || '08:00',
             endTime: item.endTime || '11:30',
             client: item.client || '',
@@ -4557,10 +4649,45 @@
         }
       }
 
+      function openWhatsNewModal(markAsSeen) {
+        document.getElementById('whatsNewVersionPill').textContent = CHANGELOG_LATEST.version;
+        document.getElementById('whatsNewHeadline').textContent = CHANGELOG_LATEST.headline;
+        document.getElementById('whatsNewSub').textContent = CHANGELOG_LATEST.subtitle;
+        const listEl = document.getElementById('whatsNewList');
+        listEl.innerHTML = CHANGELOG_LATEST.items.map(it =>
+          '<div class="whatsnew-item">' +
+            '<span class="whatsnew-icon">' + it.icon + '</span>' +
+            '<div>' +
+              '<div class="whatsnew-item-title">' + escapeHtml(it.title) + '</div>' +
+              '<div class="whatsnew-item-desc">' + escapeHtml(it.desc) + '</div>' +
+            '</div>' +
+          '</div>'
+        ).join('');
+        if (markAsSeen) {
+          try { localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION); } catch (e) {}
+        }
+        document.getElementById('whatsNewModal').classList.add('open');
+      }
+
+      function closeWhatsNewModal() {
+        try { localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION); } catch (e) {}
+        document.getElementById('whatsNewModal').classList.remove('open');
+      }
+
+      function checkWhatsNewOnStartup() {
+        try {
+          const seen = localStorage.getItem(LAST_SEEN_VERSION_KEY);
+          if (seen !== APP_VERSION) {
+            openWhatsNewModal(true);
+          }
+        } catch (e) {}
+      }
+
       // Render only the active tab for smooth 60fps iOS performance
       function renderAll() {
         applyTheme();
         updateTabBadges();
+        renderColorAlerts();
         if (state.activeTab === 'calendar') renderCalendar();
         else if (state.activeTab === 'workflow') renderWorkflow();
         else if (state.activeTab === 'pending') renderPending();
@@ -4652,25 +4779,26 @@
           renderCalendar();
         });
 
-        // Toggle custom Hot Wedding date for selected day
-        document.getElementById('toggleDayHotBtn').addEventListener('click', () => {
-          const dStr = state.selectedDate;
-          const currentlyHot = isHotWeddingDate(dStr);
-          state.customHotWedding[dStr] = !currentlyHot;
-          if (!currentlyHot && !state.showLunarWedding) {
-            state.showLunarWedding = true;
-          }
-          persistState(true);
-          renderCalendar();
-          showToast(!currentlyHot ? 'Đã đánh dấu Ngày hot cưới' : 'Đã bỏ đánh dấu Ngày hot cưới');
-        });
-
-        // Toggle Lunar & Wedding Day Highlight
-        document.getElementById('toggleLunarWeddingBtn').addEventListener('click', () => {
-          state.showLunarWedding = !state.showLunarWedding;
-          persistState(false);
-          renderCalendar();
-          showToast(state.showLunarWedding ? 'Đã bật tô màu Ngày hot cưới' : 'Đã tắt tô màu Ngày hot cưới');
+        // 3-Color Day Marker (Red: alert 3 days before, Green: green mark, Yellow: alert 1 day before)
+        document.querySelectorAll('#dayColorPicker [data-daycolor]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const color = btn.dataset.daycolor;
+            const dStr = state.selectedDate;
+            if (state.dayColors[dStr] === color) {
+              delete state.dayColors[dStr];
+              showToast('Đã bỏ tô màu ngày này');
+            } else {
+              state.dayColors[dStr] = color;
+              const msgMap = {
+                red: 'Đã tô ĐỎ (sẽ cảnh báo trước 3 ngày)',
+                green: 'Đã tô XANH LÁ ngày này',
+                yellow: 'Đã tô VÀNG (sẽ cảnh báo trước 1 ngày)'
+              };
+              showToast(msgMap[color] || 'Đã tô màu');
+            }
+            persistState(true);
+            renderAll();
+          });
         });
 
         // Payment filter chips
@@ -4910,8 +5038,13 @@
           }
         });
 
+        // What's New modal events
+        document.getElementById('closeWhatsNewBtn').addEventListener('click', closeWhatsNewModal);
+        document.getElementById('ackWhatsNewBtn').addEventListener('click', closeWhatsNewModal);
+        document.getElementById('openWhatsNewBtn').addEventListener('click', () => openWhatsNewModal(true));
+
         // Backdrop close
-        ['jobFormModal', 'jobDetailModal', 'msgTemplateModal', 'partialPayModal', 'aiModal', 'confirmModal'].forEach(id => {
+        ['jobFormModal', 'jobDetailModal', 'msgTemplateModal', 'partialPayModal', 'aiModal', 'whatsNewModal', 'confirmModal'].forEach(id => {
           const el = document.getElementById(id);
           el.addEventListener('click', (e) => {
             if (e.target === el) el.classList.remove('open');
@@ -5047,8 +5180,10 @@
 
       // Initialize
       loadState();
+      autoAdvanceWorkflowStages();
       bindEvents();
       renderAll();
+      checkWhatsNewOnStartup();
 
       // Register Service Worker for true offline PWA caching on iOS Safari
       if ('serviceWorker' in navigator) {
