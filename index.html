@@ -1265,7 +1265,7 @@
           <button type="button" class="chip" data-payfilter="unpaid"><span class="chip-dot" style="background:var(--ios-orange)"></span>Chờ TT</button>
           <button type="button" class="chip" data-payfilter="deposit"><span class="chip-dot" style="background:var(--ios-blue)"></span>Trả 1 phần</button>
           <button type="button" class="chip" data-payfilter="paid"><span class="chip-dot" style="background:var(--ios-green)"></span>Đã TT</button>
-          <button type="button" class="chip lunar-on" id="toggleLunarWeddingBtn" aria-pressed="true">💍 Ngày cưới tốt</button>
+          <button type="button" class="chip lunar-on" id="toggleLunarWeddingBtn" aria-pressed="true">🔥 Ngày hot cưới</button>
         </div>
 
         <div class="calendar-layout" id="calendarLayout">
@@ -1277,8 +1277,8 @@
               </div>
               <div class="days-grid" id="daysGrid"></div>
               <div id="lunarLegend" style="display:flex; flex-wrap:wrap; gap:10px; padding:6px 12px 10px; font-size:11px; color:var(--text-secondary); border-top:1px solid var(--separator);">
-                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(255,204,0,0.45); display:inline-block;"></span>Ngày rất tốt cưới hỏi</span>
-                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(52,199,89,0.45); display:inline-block;"></span>Rất tốt + T7/CN</span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(255,204,0,0.45); display:inline-block;"></span>Ngày hot cưới</span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:3px; background:rgba(52,199,89,0.45); display:inline-block;"></span>Hot cưới + T7/CN</span>
               </div>
             </div>
 
@@ -1524,7 +1524,7 @@
                 <div class="settings-row-title">Phiên bản ShootCal</div>
                 <div class="settings-row-sub">Bản PWA tối ưu iOS &amp; Gemini AI</div>
               </div>
-              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.6</span>
+              <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v2.7</span>
             </div>
             <div class="settings-row">
               <div>
@@ -1903,7 +1903,7 @@
       'use strict';
 
       const STORAGE_KEY = 'shootcal_ios_pwa_v1';
-      const APP_VERSION = 'v2.6';
+      const APP_VERSION = 'v2.7';
 
       const CATEGORY_COLORS = {
         'Chụp ảnh': '#007AFF',
@@ -2588,7 +2588,7 @@
           const dayTotal = dayJobs.reduce((sum, j) => sum + (Number(j.price) || 0), 0);
           const selLunar = getVietnameseLunar(selDate.getDate(), selDate.getMonth() + 1, selDate.getFullYear());
           const lunarNote = ' • Âm ' + selLunar.day + '/' + selLunar.month +
-            (state.showLunarWedding && selLunar.isVeryGoodWedding ? ' (Ngày rất tốt cưới hỏi)' : '');
+            (state.showLunarWedding && selLunar.isVeryGoodWedding ? ' (Ngày hot cưới)' : '');
           document.getElementById('selectedDateSub').textContent =
             dayJobs.length + ' lịch' + (dayTotal > 0 ? ' • Tổng gói ' + formatVND(dayTotal) : '') + lunarNote;
 
@@ -4569,7 +4569,7 @@
           state.showLunarWedding = !state.showLunarWedding;
           persistState(false);
           renderCalendar();
-          showToast(state.showLunarWedding ? 'Đã bật tô màu Ngày cưới tốt' : 'Đã tắt tô màu Ngày cưới tốt');
+          showToast(state.showLunarWedding ? 'Đã bật tô màu Ngày hot cưới' : 'Đã tắt tô màu Ngày hot cưới');
         });
 
         // Payment filter chips
