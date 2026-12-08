@@ -1512,9 +1512,9 @@
                 <div>
                   <label class="form-label" for="geminiModelSelect">Model Gemini</label>
                   <select class="form-select" id="geminiModelSelect">
-                    <option value="gemini-flash-latest">gemini-flash-latest (Mặc định)</option>
-                    <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ổn định &amp; Nhanh)</option>
+                    <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Nhẹ)</option>
+                    <option value="gemini-3.8-flash">gemini-3.8-flash (Mới nhất)</option>
                   </select>
                 </div>
                 <div style="display:flex; align-items:flex-end;">
@@ -1607,7 +1607,7 @@
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
                 <button type="button" class="text-btn" id="openWhatsNewBtn" style="font-size:12px; padding:4px 8px;">Có gì mới?</button>
-                <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v3.4</span>
+                <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v3.6</span>
               </div>
             </div>
             <div class="settings-row">
@@ -2023,12 +2023,12 @@
 
       const STORAGE_KEY = 'shootcal_ios_pwa_v1';
       const LAST_SEEN_VERSION_KEY = 'shootcal_last_seen_version';
-      const APP_VERSION = 'v3.4';
+      const APP_VERSION = 'v3.6';
       const DEFAULT_DEADLINE_DAYS = 14;
       const CHANGELOG_LATEST = {
-        version: 'v3.4',
-        headline: 'Cập nhật ShootCal v3.4',
-        subtitle: 'Tổng hợp nâng cấp từ 3.1, 3.2 & Tùy chỉnh tên trợ lý',
+        version: 'v3.6',
+        headline: 'Cập nhật ShootCal v3.6',
+        subtitle: 'Đổi model mặc định ổn định & Tự động dự phòng khi lỗi',
         items: [
           {
             icon: '🗣️',
@@ -2344,7 +2344,7 @@
         },
         geminiConfig: {
           apiKey: '',
-          model: 'gemini-flash-latest',
+          model: 'gemini-3.5-flash-lite',
           voiceName: 'Aoede'
         },
         aiMode: 'voice',
@@ -2413,7 +2413,12 @@
               state.themeMode = saved.darkMode ? 'dark' : 'light';
             }
             if (saved.syncConfig) state.syncConfig = Object.assign(state.syncConfig, saved.syncConfig);
-            if (saved.geminiConfig) state.geminiConfig = Object.assign(state.geminiConfig, saved.geminiConfig);
+            if (saved.geminiConfig) {
+              state.geminiConfig = Object.assign(state.geminiConfig, saved.geminiConfig);
+              if (!state.geminiConfig.model || state.geminiConfig.model === 'gemini-flash-latest') {
+                state.geminiConfig.model = 'gemini-3.5-flash-lite';
+              }
+            }
             if (typeof saved.pendingChanges === 'number') state.pendingChanges = saved.pendingChanges;
             if (saved.lastSyncedAt) state.lastSyncedAt = saved.lastSyncedAt;
           } else {
@@ -3302,7 +3307,7 @@
         document.getElementById('syncRoomCode').value = state.syncConfig.roomCode || '';
         document.getElementById('syncFirebaseUrl').value = state.syncConfig.firebaseUrl || '';
         document.getElementById('geminiApiKeyInput').value = state.geminiConfig.apiKey || '';
-        document.getElementById('geminiModelSelect').value = state.geminiConfig.model || 'gemini-flash-latest';
+        document.getElementById('geminiModelSelect').value = state.geminiConfig.model || 'gemini-3.5-flash-lite';
         const vSel = document.getElementById('geminiVoiceSelect');
         if (vSel) vSel.value = state.geminiConfig.voiceName || 'Aoede';
         const titleInput = document.getElementById('customAppTitleInput');
@@ -3691,39 +3696,44 @@
         if (!navigator.onLine) {
           throw new Error('Cần có kết nối mạng để dùng trợ lý Gemini.');
         }
-        const model = (state.geminiConfig.model || 'gemini-flash-latest').trim();
-        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+        const primary = (state.geminiConfig.model || 'gemini-3.5-flash-lite').trim();
+        const candidates = Array.from(new Set([primary, 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']));
 
         const body = {
           contents: [{ parts: [{ text: promptText }] }],
           generationConfig: {
-            temperature: 0.2,
-            thinkingConfig: { thinkingBudget: 0 }
+            temperature: 0.2
           }
         };
         if (expectJson) {
           body.generationConfig.responseMimeType = 'application/json';
         }
 
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          body: JSON.stringify(body)
-        });
+        let lastErr = null;
+        for (const model of candidates) {
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify(body)
+          });
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const errMsg = (data && data.error && data.error.message) ? data.error.message : ('Lỗi HTTP ' + res.status);
-          throw new Error(errMsg);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const errMsg = (data && data.error && data.error.message) ? data.error.message : ('Lỗi HTTP ' + res.status);
+            lastErr = new Error(errMsg);
+            if ([400, 403, 404, 429].includes(res.status)) continue;
+            throw lastErr;
+          }
+          const text = data && data.candidates && data.candidates[0] &&
+            data.candidates[0].content && data.candidates[0].content.parts &&
+            data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
+          if (text) return text;
         }
-        const text = data && data.candidates && data.candidates[0] &&
-          data.candidates[0].content && data.candidates[0].content.parts &&
-          data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
-        if (!text) throw new Error('Gemini không trả về nội dung.');
-        return text;
+        throw lastErr || new Error('Gemini không trả về nội dung.');
       }
 
       function openAiModal(mode) {
@@ -4464,6 +4474,7 @@
         t = t.replace(/(\d+)\s*giờ\s*(\d+)/g, '$1:$2');
         t = t.replace(/(\d+)\s*giờ/g, '$1:00');
         t = t.replace(/(\d+)\s*h\s*(\d+)/g, '$1:$2');
+        t = t.replace(/(\d{1,2})\.(\d{2})/g, '$1:$2');
         return t;
       }
 
@@ -4551,7 +4562,7 @@
         const phone = phoneM ? phoneM[0] : '';
 
         let title = rawText
-          .replace(/^(tạo|thêm|lưu|ghi|đặt|nhập)\s*(lịch|job|lịch mới)\s*/i, '')
+          .replace(/^(tạo|thêm|lưu|ghi|đặt|nhập|lên)\s*(cho\s*(tôi|mình|em|anh|chị)|giúp\s*(tôi|mình))?\s*(lịch|job|lịch mới)\s*/i, '')
           .trim();
         if (title.length > 52) title = title.slice(0, 52).trim() + '...';
         if (!title) title = category + ' mới';
@@ -4769,7 +4780,7 @@
         }
 
         const lower = cleaned.toLowerCase();
-        const isAddIntent = forceAddMode || /^(tạo|thêm|lưu|ghi|đặt|nhập)\s*(lịch|job)/.test(lower) || /\bchốt lịch\b/.test(lower);
+        const isAddIntent = forceAddMode || /^(tạo|thêm|lưu|ghi|đặt|nhập|lên)\b.*\b(lịch|job)\b/.test(lower) || /\bchốt lịch\b/.test(lower);
         if (isAddIntent) {
           const parsedLocal = parseScheduleLocally(cleaned);
           box.innerHTML = '<div><strong>Bạn:</strong> ' + escapeHtml(cleaned) + '</div>';
