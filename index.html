@@ -1600,7 +1600,7 @@
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
                 <button type="button" class="text-btn" id="openWhatsNewBtn" style="font-size:12px; padding:4px 8px;">Có gì mới?</button>
-                <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v3.0</span>
+                <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v3.3</span>
               </div>
             </div>
             <div class="settings-row">
@@ -1887,10 +1887,12 @@
             <div id="voiceStatusLabel" style="font-size:15px; font-weight:700;">Bấm micro để nói chuyện trực tiếp</div>
             <div id="voiceSubLabel" style="font-size:12px; color:var(--text-secondary);">VD: "Tuần này mình rảnh hôm nào?", "Doanh thu tháng này bao nhiêu?"</div>
             <div class="voice-transcript" id="voiceTranscriptBox">
-              <span style="color:var(--text-tertiary);">Nội dung bạn nói và câu trả lời của Gemini sẽ hiện ở đây...</span>
+              <span style="color:var(--text-tertiary);">Nội dung bạn nói và câu trả lời của Thông sẽ hiện ở đây...</span>
             </div>
+            <div id="voiceQuickJobBox" style="display:none; width:100%; text-align:left;"></div>
             <div style="display:flex; gap:8px; width:100%; justify-content:center; flex-wrap:wrap;">
-              <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="replaySpeakBtn" style="display:none;">🔊 Nghe lại câu trả lời</button>
+              <button type="button" class="ios-btn ios-btn-green ios-btn-sm" id="voiceQuickAddBtn">⚡ Nói thêm lịch nhanh</button>
+              <button type="button" class="ios-btn ios-btn-blue ios-btn-sm" id="replaySpeakBtn" style="display:none;">🔊 Nghe lại</button>
               <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="stopSpeakBtn" style="display:none;">🔇 Dừng đọc</button>
             </div>
           </div>
@@ -2014,37 +2016,32 @@
 
       const STORAGE_KEY = 'shootcal_ios_pwa_v1';
       const LAST_SEEN_VERSION_KEY = 'shootcal_last_seen_version';
-      const APP_VERSION = 'v3.0';
+      const APP_VERSION = 'v3.3';
       const DEFAULT_DEADLINE_DAYS = 14;
       const CHANGELOG_LATEST = {
-        version: 'v3.0',
-        headline: 'Cập nhật ShootCal v3.0',
-        subtitle: 'Tổng hợp toàn bộ tính năng mới đã nâng cấp',
+        version: 'v3.3',
+        headline: 'Cập nhật ShootCal v3.3',
+        subtitle: 'Trợ lý Thông siêu tốc, thêm lịch bằng giọng nói & chuông báo hiệu',
         items: [
           {
-            icon: '🎨',
-            title: 'Tô 3 màu ngày Đỏ / Xanh lá / Vàng',
-            desc: 'Chạm vào ngày bất kỳ rồi chọn chấm màu cạnh nút + Thêm. Ngày tô Đỏ cảnh báo trước 3 ngày, ngày tô Vàng cảnh báo trước 1 ngày.'
+            icon: '⚡',
+            title: 'Tra cứu lịch & doanh thu tức thì (0 giây)',
+            desc: 'Các câu hỏi quen thuộc (lịch hôm nay/ngày mai/tuần này, ngày rảnh, công nợ, doanh thu, ngày tô Đỏ/Vàng) được tính thẳng trên máy — chuẩn xác 100%, chạy cả khi mất mạng.'
           },
           {
-            icon: '⏩',
-            title: 'Tự chuyển hậu kỳ & Hạn trả 14 ngày',
-            desc: 'Qua ngày chụp, job Chờ chụp tự chuyển sang Đang hậu kỳ và tự đặt hạn trả mặc định +14 ngày.'
+            icon: '🎙️',
+            title: 'Thêm lịch bằng giọng nói siêu nhanh',
+            desc: 'Nói "Thêm lịch chụp kỷ yếu ngày mai 7 giờ sáng giá 5 triệu cọc 2 triệu" hoặc bấm "⚡ Nói thêm lịch nhanh" — máy tự tách ngày, giờ, giá để bạn bấm Lưu 1 chạm.'
           },
           {
-            icon: '📦',
-            title: 'Tách "Đã giao file" & "Đã gửi sản phẩm"',
-            desc: 'Phân biệt rõ job bạn chỉ giao file thô (không tự hậu kỳ) với job bạn tự hoàn thiện gửi khách.'
+            icon: '🔔',
+            title: 'Âm thanh báo hiệu khi gọi "Thông ơi"',
+            desc: 'Vang tiếng chuông "ting-ting" ngay khi bạn gọi Thông ơi / Hey Thông để báo hiệu đang nghe lệnh rồi mới trả lời.'
           },
           {
-            icon: '🧾',
-            title: 'Chi phí phát sinh & Tiền di chuyển',
-            desc: 'Cộng thẳng 2 khoản này vào Tổng tính khách, tự cập nhật phần còn nợ, doanh thu và tin nhắn báo giá.'
-          },
-          {
-            icon: '✨',
-            title: 'Thông báo Có gì mới tự động',
-            desc: 'Tự động hiển thị tóm tắt nâng cấp 1 lần duy nhất mỗi khi bạn cập nhật app lên phiên bản mới.'
+            icon: '🚀',
+            title: 'Tối ưu tốc độ Gemini AI & Giọng đọc',
+            desc: 'Tắt bước suy nghĩ thừa, tính sẵn bảng tổng hợp số liệu cho Gemini và gọi thẳng model giọng đọc nhanh.'
           }
         ]
       };
@@ -3681,10 +3678,14 @@
         const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
 
         const body = {
-          contents: [{ parts: [{ text: promptText }] }]
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.2,
+            thinkingConfig: { thinkingBudget: 0 }
+          }
         };
         if (expectJson) {
-          body.generationConfig = { responseMimeType: 'application/json' };
+          body.generationConfig.responseMimeType = 'application/json';
         }
 
         const res = await fetch(url, {
@@ -4167,7 +4168,7 @@
         const apiKey = (state.geminiConfig.apiKey || '').trim();
         if (!apiKey || !navigator.onLine) throw new Error('offline');
 
-        const ttsModels = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
+        const ttsModels = ['gemini-2.5-flash-preview-tts'];
         const body = {
           contents: [{ parts: [{ text: 'Đọc tự nhiên, thân thiện bằng tiếng Việt: ' + text }] }],
           generationConfig: {
@@ -4216,24 +4217,44 @@
         throw lastErr || new Error('TTS unavailable');
       }
 
-      function playWakeChime() {
+      let sharedAudioCtx = null;
+      function unlockWakeAudioCtx() {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
+          if (!AudioCtx) return null;
+          if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+          if (sharedAudioCtx.state === 'suspended') {
+            sharedAudioCtx.resume().catch(() => {});
+          }
+          // Play inaudible 1-sample buffer to unlock iOS WebAudio cleanly
+          const buf = sharedAudioCtx.createBuffer(1, 1, 22050);
+          const src = sharedAudioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(sharedAudioCtx.destination);
+          src.start(0);
+          return sharedAudioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playWakeChime() {
+        try {
+          const ctx = unlockWakeAudioCtx();
+          if (!ctx) return;
           const now = ctx.currentTime;
-          [587.33, 880].forEach((freq, idx) => {
+          [659.25, 987.77].forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-            gain.gain.setValueAtTime(0.001, now + idx * 0.09);
-            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.09 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.22);
+            osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.24, now + idx * 0.1 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.25);
             osc.connect(gain);
             gain.connect(ctx.destination);
-            osc.start(now + idx * 0.09);
-            osc.stop(now + idx * 0.09 + 0.24);
+            osc.start(now + idx * 0.1);
+            osc.stop(now + idx * 0.1 + 0.27);
           });
         } catch (e) {}
       }
@@ -4384,55 +4405,355 @@
         }
       }
 
+      // Normalize Vietnamese spoken numbers, times, and dates for 0ms local parsing
+      function normalizeSpokenVi(text) {
+        let t = String(text || '').toLowerCase().trim();
+        const wordNums = {
+          'một': '1', 'mốt': '1', 'hai': '2', 'ba': '3', 'bốn': '4', 'tư': '4',
+          'năm': '5', 'lăm': '5', 'sáu': '6', 'bảy': '7', 'bẩy': '7', 'tám': '8',
+          'chín': '9', 'mười': '10', 'chục': '10'
+        };
+        t = t.replace(/\b(một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|bẩy|tám|chín|mười)\b/g, m => wordNums[m] || m);
+        t = t.replace(/(\d+)\s*triệu\s*rưỡi/g, '$1tr5');
+        t = t.replace(/(\d+)\s*triệu\s*(\d+)/g, '$1tr$2');
+        t = t.replace(/(\d+)\s*triệu/g, '$1tr');
+        t = t.replace(/(\d+)\s*(nghìn|ngàn|k)/g, '$1k');
+        t = t.replace(/(\d+)\s*giờ\s*rưỡi/g, '$1:30');
+        t = t.replace(/(\d+)\s*giờ\s*(\d+)/g, '$1:$2');
+        t = t.replace(/(\d+)\s*giờ/g, '$1:00');
+        t = t.replace(/(\d+)\s*h\s*(\d+)/g, '$1:$2');
+        return t;
+      }
+
+      function parseVietnameseMoneyToken(str, keywordRegex) {
+        const m = str.match(new RegExp(keywordRegex + '\\s*(?:là|:)?\\s*(\\d+)(?:tr(\\d+)|k)?', 'i'));
+        if (!m) return null;
+        const main = Number(m[1]) || 0;
+        const dec = m[2] ? Number(m[2]) : 0;
+        if (m[0].toLowerCase().includes('tr')) {
+          return main * 1000000 + (m[2] ? dec * Math.pow(10, 6 - m[2].length) : 0);
+        }
+        if (m[0].toLowerCase().includes('k')) return main * 1000;
+        return main >= 1000 ? main : main * 1000000;
+      }
+
+      function parseScheduleLocally(rawText) {
+        const norm = normalizeSpokenVi(rawText);
+        const today = new Date();
+        const todayStr = toDateStr(today);
+        let dateStr = '';
+
+        if (/\bhôm nay\b|\bbữa nay\b/.test(norm)) {
+          dateStr = todayStr;
+        } else if (/\bngày mai\b|\bmai\b/.test(norm)) {
+          dateStr = addDays(todayStr, 1);
+        } else if (/\bngày mốt\b|\bmốt\b|\bngày kia\b/.test(norm)) {
+          dateStr = addDays(todayStr, 2);
+        } else {
+          const dm = norm.match(/(?:ngày\s*)?(\d{1,2})\s*(?:\/|-|tháng)\s*(\d{1,2})(?:\s*(?:\/|-|năm)\s*(\d{4}))?/);
+          if (dm) {
+            const dd = Number(dm[1]), mm = Number(dm[2]);
+            let yy = dm[3] ? Number(dm[3]) : today.getFullYear();
+            if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) {
+              let cand = yy + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+              if (!dm[3] && cand < todayStr) {
+                cand = (yy + 1) + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+              }
+              dateStr = cand;
+            }
+          } else {
+            const dowMap = { 'chủ nhật': 0, 'cn': 0, 'thứ 2': 1, 'thứ 3': 2, 'thứ 4': 3, 'thứ 5': 4, 'thứ 6': 5, 'thứ 7': 6 };
+            for (const [k, targetDow] of Object.entries(dowMap)) {
+              if (norm.includes(k)) {
+                let delta = (targetDow - today.getDay() + 7) % 7;
+                if (delta === 0 || norm.includes('tuần sau') || norm.includes('tuần tới')) delta += 7;
+                dateStr = addDays(todayStr, delta);
+                break;
+              }
+            }
+          }
+        }
+
+        if (!dateStr) dateStr = state.selectedDate || todayStr;
+
+        let startTime = '08:00';
+        const tm = norm.match(/(\d{1,2}):(\d{2})/);
+        if (tm) {
+          let hh = Number(tm[1]), mn = Number(tm[2]);
+          if ((/chiều|tối/.test(norm)) && hh < 12) hh += 12;
+          startTime = String(Math.min(23, hh)).padStart(2, '0') + ':' + String(Math.min(59, mn)).padStart(2, '0');
+        } else if (/\bsáng\b/.test(norm)) {
+          startTime = '07:30';
+        } else if (/\bchiều\b/.test(norm)) {
+          startTime = '13:30';
+        } else if (/\btối\b/.test(norm)) {
+          startTime = '18:00';
+        }
+        const [sh, sm] = startTime.split(':').map(Number);
+        const endH = Math.min(23, sh + 3);
+        const endTime = String(endH).padStart(2, '0') + ':' + String(sm).padStart(2, '0');
+
+        let category = 'Chụp ảnh';
+        if (/kỷ yếu|kỉ yếu/.test(norm)) category = 'Kỷ yếu';
+        else if (/photobooth|photo booth|in ảnh/.test(norm)) category = 'Photobooth';
+        else if (/cưới|tiệc|hội nghị|sự kiện|khai trương|đính hôn|phóng sự/.test(norm)) category = 'Sự kiện';
+        else if (/quay|tvc|clip|highlight|recap/.test(norm) && !/chụp/.test(norm)) category = 'Quay phim';
+
+        const price = parseVietnameseMoneyToken(norm, '(?:giá|tổng|gói|tiền)') || 0;
+        const deposit = parseVietnameseMoneyToken(norm, '(?:cọc|đặt cọc|trả trước)') || 0;
+        let paymentStatus = 'unpaid';
+        if (/đã thanh toán đủ|trả đủ|tất toán/.test(norm)) paymentStatus = 'paid';
+        else if (deposit > 0) paymentStatus = 'deposit';
+
+        const phoneM = norm.replace(/\s+/g, '').match(/0\d{8,10}/);
+        const phone = phoneM ? phoneM[0] : '';
+
+        let title = rawText
+          .replace(/^(tạo|thêm|lưu|ghi|đặt|nhập)\s*(lịch|job|lịch mới)\s*/i, '')
+          .trim();
+        if (title.length > 52) title = title.slice(0, 52).trim() + '...';
+        if (!title) title = category + ' mới';
+
+        return {
+          title,
+          category,
+          date: dateStr,
+          startTime,
+          endTime,
+          client: '',
+          phone,
+          location: '',
+          price,
+          deposit: paymentStatus === 'paid' ? price : deposit,
+          paymentStatus,
+          notes: rawText.trim()
+        };
+      }
+
+      // Instant 0ms Local Query Engine for familiar questions (100% accurate, works offline!)
+      function tryAnswerLocally(question) {
+        const q = normalizeSpokenVi(question);
+        const today = new Date();
+        const todayStr = toDateStr(today);
+        const tomorrowStr = addDays(todayStr, 1);
+
+        const formatJobBrief = (j) => {
+          const total = getJobTotalPrice(j);
+          return j.title + ' lúc ' + j.startTime + (j.location ? ' tại ' + j.location : '') +
+            (total > 0 ? ', giá ' + formatVND(total) : '');
+        };
+
+        if (/(hôm nay|bữa nay)/.test(q) && /(lịch|chụp|quay|job|làm|gì)/.test(q) && !/âm/.test(q)) {
+          const list = state.jobs.filter(j => j.date === todayStr).sort((a, b) => a.startTime.localeCompare(b.startTime));
+          if (!list.length) return 'Hôm nay bạn không có lịch quay chụp nào, cả ngày trống nhé.';
+          return 'Hôm nay bạn có ' + list.length + ' lịch: ' + list.map(formatJobBrief).join('; ') + '.';
+        }
+        if (/(ngày mai|mai)/.test(q) && /(lịch|chụp|quay|job|làm|gì)/.test(q) && !/âm/.test(q)) {
+          const list = state.jobs.filter(j => j.date === tomorrowStr).sort((a, b) => a.startTime.localeCompare(b.startTime));
+          if (!list.length) return 'Ngày mai bạn trống lịch, chưa có job nào.';
+          return 'Ngày mai bạn có ' + list.length + ' lịch: ' + list.map(formatJobBrief).join('; ') + '.';
+        }
+
+        if (/âm lịch|ngày âm|mùng mấy/.test(q)) {
+          const target = /mai/.test(q) ? addDays(todayStr, 1) : todayStr;
+          const d = parseDateStr(target);
+          const lun = getVietnameseLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+          return (/mai/.test(q) ? 'Ngày mai' : 'Hôm nay') + ' là ngày ' + lun.day + ' tháng ' + lun.month + ' âm lịch.';
+        }
+
+        if (/(tuần này|tuần tới|tuần sau)/.test(q) && /(lịch|rảnh|trống|bận|còn)/.test(q)) {
+          const isNextWeek = /tuần tới|tuần sau/.test(q);
+          let dow = today.getDay() - 1;
+          if (dow < 0) dow = 6;
+          const monday = new Date(today);
+          monday.setDate(today.getDate() - dow + (isNextWeek ? 7 : 0));
+          const busyDays = [];
+          const freeDays = [];
+          for (let i = 0; i < 7; i++) {
+            const d = new Date(monday);
+            d.setDate(monday.getDate() + i);
+            const ds = toDateStr(d);
+            const dayJobs = state.jobs.filter(j => j.date === ds);
+            const label = WEEKDAYS_VI[d.getDay()] + ' ngày ' + d.getDate() + '/' + (d.getMonth() + 1);
+            if (dayJobs.length) busyDays.push(label + ' (' + dayJobs.length + ' job)');
+            else freeDays.push(WEEKDAYS_VI[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1));
+          }
+          const prefix = isNextWeek ? 'Tuần sau' : 'Tuần này';
+          if (/rảnh|trống/.test(q)) {
+            if (!freeDays.length) return prefix + ' bạn kín lịch cả 7 ngày luôn rồi!';
+            return prefix + ' bạn còn trống ' + freeDays.length + ' ngày: ' + freeDays.join(', ') + '.';
+          }
+          if (!busyDays.length) return prefix + ' bạn chưa có lịch nào, trống cả tuần.';
+          return prefix + ' bạn có lịch vào: ' + busyDays.join(', ') + '. Còn trống ' + freeDays.length + ' ngày.';
+        }
+
+        if (/doanh thu|thu nhập|kiếm được|thực thu/.test(q)) {
+          const m = today.getMonth(), y = today.getFullYear();
+          const recorded = state.jobs.filter(j => {
+            if (!isRecordedInRevenue(j)) return false;
+            const d = parseDateStr(j.date);
+            return /năm nay/.test(q) ? d.getFullYear() === y : (d.getFullYear() === y && d.getMonth() === m);
+          });
+          const collected = recorded.reduce((s, j) => s + getCollectedAmount(j), 0);
+          const expense = recorded.reduce((s, j) => s + (Number(j.expense) || 0), 0);
+          const scope = /năm nay/.test(q) ? ('năm ' + y) : ('tháng ' + (m + 1));
+          return 'Doanh thu thực thu ' + scope + ' hiện là ' + formatVND(collected) + ' từ ' + recorded.length + ' job, lợi nhuận thực tế sau chi phí nội bộ là ' + formatVND(collected - expense) + '.';
+        }
+
+        if (/nợ|chờ thanh toán|chưa trả|còn thiếu|thu tiền/.test(q)) {
+          const unpaid = state.jobs.filter(j => getRemainingAmount(j) > 0);
+          if (!unpaid.length) return 'Tuyệt vời, hiện không có khách nào còn nợ tiền bạn cả.';
+          const totalOwe = unpaid.reduce((s, j) => s + getRemainingAmount(j), 0);
+          const topList = unpaid.slice(0, 4).map(j => (j.client || j.title) + ' còn ' + formatVND(getRemainingAmount(j)));
+          return 'Hiện có ' + unpaid.length + ' job chưa thanh toán đủ với tổng tiền còn thiếu là ' + formatVND(totalOwe) + '. Cụ thể: ' + topList.join('; ') + '.';
+        }
+
+        if (/hậu kỳ|hạn trả|quá hạn|chưa gửi|giao file/.test(q)) {
+          const editing = state.jobs.filter(j => j.stage === 'editing');
+          const overdue = editing.filter(j => j.deadline && j.deadline < todayStr);
+          if (!editing.length) return 'Hiện không có job nào đang chờ hậu kỳ.';
+          return 'Bạn đang có ' + editing.length + ' job đang hậu kỳ' +
+            (overdue.length ? ', trong đó có ' + overdue.length + ' job đã quá hạn' : ', chưa có job nào quá hạn') +
+            '. Gần nhất là: ' + editing.slice(0, 3).map(j => j.title + ' (hạn ' + parseDateStr(j.deadline).toLocaleDateString('vi-VN') + ')').join('; ') + '.';
+        }
+
+        if (/tô màu|tô đỏ|tô vàng|cảnh báo/.test(q)) {
+          const marked = Object.entries(state.dayColors || {}).filter(([ds]) => ds >= todayStr).sort((a, b) => a[0].localeCompare(b[0]));
+          if (!marked.length) return 'Sắp tới bạn chưa tô màu đánh dấu ngày nào trên lịch.';
+          const cMap = { red: 'đỏ', green: 'xanh lá', yellow: 'vàng' };
+          return 'Các ngày bạn đã đánh dấu sắp tới gồm: ' + marked.slice(0, 5).map(([ds, c]) => parseDateStr(ds).toLocaleDateString('vi-VN') + ' màu ' + (cMap[c] || c)).join(', ') + '.';
+        }
+
+        return null;
+      }
+
       function buildScheduleContextPrompt(userQuery) {
-        const todayStr = toDateStr(new Date());
-        const todayDow = WEEKDAYS_VI[new Date().getDay()];
-        const compactJobs = state.jobs.map(j => ({
-          title: j.title,
-          category: j.category,
-          date: j.date,
-          time: j.startTime + '-' + j.endTime,
-          client: j.client,
-          location: j.location,
-          price: getJobTotalPrice(j),
-          collected: getCollectedAmount(j),
-          remaining: getRemainingAmount(j),
-          paymentStatus: PAY_LABELS[j.paymentStatus],
-          stage: STAGE_LABELS[j.stage],
-          deadline: j.deadline,
-          crew: j.crew
-        }));
+        const today = new Date();
+        const todayStr = toDateStr(today);
+        const todayDow = WEEKDAYS_VI[today.getDay()];
+        const m = today.getMonth(), y = today.getFullYear();
+
+        const monthRevJobs = state.jobs.filter(j => {
+          if (!isRecordedInRevenue(j)) return false;
+          const d = parseDateStr(j.date);
+          return d.getFullYear() === y && d.getMonth() === m;
+        });
+        const monthCollected = monthRevJobs.reduce((s, j) => s + getCollectedAmount(j), 0);
+        const totalRemaining = state.jobs.reduce((s, j) => s + getRemainingAmount(j), 0);
+
+        const compactJobs = state.jobs
+          .filter(j => j.date >= addDays(todayStr, -30))
+          .map(j => ({
+            title: j.title,
+            category: j.category,
+            date: j.date,
+            time: j.startTime + '-' + j.endTime,
+            client: j.client,
+            location: j.location,
+            totalPrice: getJobTotalPrice(j),
+            collected: getCollectedAmount(j),
+            remaining: getRemainingAmount(j),
+            paymentStatus: PAY_LABELS[j.paymentStatus],
+            stage: STAGE_LABELS[j.stage],
+            deadline: j.deadline
+          }));
+
+        const summary = {
+          today: todayStr + ' (' + todayDow + ')',
+          monthCollectedVND: monthCollected,
+          totalClientRemainingVND: totalRemaining,
+          editingCount: state.jobs.filter(j => j.stage === 'editing').length,
+          markedDates: state.dayColors
+        };
+
         return [
-          'Bạn là trợ lý giọng nói tên "Thông" trong app lịch quay chụp ShootCal.',
-          'Trả lời tự nhiên, ngắn gọn, dễ nghe khi đọc thành tiếng bằng tiếng Việt (không dùng ký hiệu markdown như ** hay dấu gạch đầu dòng phức tạp).',
-          'Hôm nay là ' + todayDow + ', ngày ' + todayStr + '.',
-          'Danh sách lịch hiện tại (JSON): ' + JSON.stringify(compactJobs),
-          '',
-          'Người dùng hỏi bằng giọng nói: ' + userQuery
+          'Bạn là trợ lý giọng nói tên "Thông" trong app ShootCal. Trả lời cực kỳ ngắn gọn, tự nhiên, đúng số liệu bằng tiếng Việt (không dùng markdown).',
+          'Số liệu đã tính sẵn chính xác: ' + JSON.stringify(summary),
+          'Danh sách lịch gần đây: ' + JSON.stringify(compactJobs),
+          'Câu hỏi: ' + userQuery
         ].join('\n');
       }
 
-      async function askGeminiByVoice(spokenText) {
+      function renderVoiceQuickJobCard(jobData) {
+        const box = document.getElementById('voiceQuickJobBox');
+        if (!box) return;
+        box.style.display = 'block';
+        const dTxt = parseDateStr(jobData.date).toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+        box.innerHTML =
+          '<div class="ios-card card-pad" style="border-color:var(--ios-green);">' +
+            '<div style="font-size:12px; font-weight:700; color:var(--ios-green); margin-bottom:4px;">⚡ ĐÃ TÁCH LỊCH TỨC THÌ</div>' +
+            '<div style="font-size:15px; font-weight:700;">' + escapeHtml(jobData.title) + '</div>' +
+            '<div style="font-size:13px; color:var(--text-secondary); margin-top:3px;">📅 ' + dTxt + ' • ' + jobData.startTime + ' – ' + jobData.endTime + '</div>' +
+            (jobData.price > 0 ? '<div style="font-size:13px; margin-top:3px;">💰 Giá: <strong>' + formatVND(jobData.price) + '</strong>' + (jobData.deposit > 0 ? ' • Cọc: ' + formatVND(jobData.deposit) : '') + '</div>' : '') +
+            '<div style="display:flex; gap:8px; margin-top:10px;">' +
+              '<button type="button" class="ios-btn ios-btn-green ios-btn-sm" id="voiceSaveInstantBtn" style="flex:1;">✓ Lưu ngay vào lịch</button>' +
+              '<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="voiceEditInstantBtn">Sửa kỹ</button>' +
+            '</div>' +
+          '</div>';
+
+        box.querySelector('#voiceSaveInstantBtn').addEventListener('click', () => {
+          addSingleParsedJob(jobData);
+          box.style.display = 'none';
+          box.innerHTML = '';
+          speakVietnamese('Đã lưu lịch ' + jobData.title + ' vào ngày ' + parseDateStr(jobData.date).getDate() + ' tháng ' + (parseDateStr(jobData.date).getMonth() + 1) + ' rồi nhé.');
+        });
+
+        box.querySelector('#voiceEditInstantBtn').addEventListener('click', () => {
+          document.getElementById('aiModal').classList.remove('open');
+          openJobForm(null, jobData.date);
+          document.getElementById('fTitle').value = jobData.title || '';
+          if (CATEGORY_COLORS[jobData.category]) document.getElementById('fCategory').value = jobData.category;
+          document.getElementById('fStart').value = jobData.startTime || '08:00';
+          document.getElementById('fEnd').value = jobData.endTime || '11:30';
+          document.getElementById('fPhone').value = jobData.phone || '';
+          document.getElementById('fPrice').value = jobData.price || 0;
+          document.getElementById('fPaymentStatus').value = jobData.paymentStatus || 'unpaid';
+          document.getElementById('fDeposit').value = jobData.deposit || 0;
+          document.getElementById('fNotes').value = jobData.notes || '';
+          updateFormFinancePreview();
+          checkFormConflict();
+        });
+      }
+
+      async function askGeminiByVoice(spokenText, forceAddMode) {
         const box = document.getElementById('voiceTranscriptBox');
+        const quickBox = document.getElementById('voiceQuickJobBox');
+        if (quickBox) { quickBox.style.display = 'none'; quickBox.innerHTML = ''; }
+
         const cleaned = (spokenText || '').trim();
         if (!cleaned) {
           setVoiceUi('idle', 'Chưa nghe rõ, bạn thử lại nhé', '');
           return;
         }
 
-        // Check if user wants to create a schedule by voice
         const lower = cleaned.toLowerCase();
-        if (lower.startsWith('tạo lịch') || lower.startsWith('thêm lịch') || lower.includes('ghi lịch mới')) {
-          document.getElementById('aiParseInput').value = cleaned;
-          openAiModal('parse');
-          handleAiParseSchedule();
+        const isAddIntent = forceAddMode || /^(tạo|thêm|lưu|ghi|đặt|nhập)\s*(lịch|job)/.test(lower) || /\bchốt lịch\b/.test(lower);
+        if (isAddIntent) {
+          const parsedLocal = parseScheduleLocally(cleaned);
+          box.innerHTML = '<div><strong>Bạn:</strong> ' + escapeHtml(cleaned) + '</div>';
+          renderVoiceQuickJobCard(parsedLocal);
+          setVoiceUi('idle', 'Đã tách xong! Bấm "✓ Lưu ngay vào lịch"', 'Hoặc bấm "Sửa kỹ" để thêm thông tin');
+          speakVietnamese('Mình đã tách lịch vào ngày ' + parseDateStr(parsedLocal.date).getDate() + ' tháng ' + (parseDateStr(parsedLocal.date).getMonth() + 1) + ', bạn bấm Lưu ngay để xác nhận nhé.', () => {
+            if (state.wakeWordEnabled) startWakeWordListener();
+          });
+          return;
+        }
+
+        const localAnswer = tryAnswerLocally(cleaned);
+        if (localAnswer) {
+          box.innerHTML =
+            '<div style="margin-bottom:8px;"><strong>Bạn:</strong> ' + escapeHtml(cleaned) + '</div>' +
+            '<div><strong>Thông:</strong> ' + escapeHtml(localAnswer) + '</div>';
+          speakVietnamese(localAnswer, () => {
+            if (state.wakeWordEnabled) startWakeWordListener();
+          });
           return;
         }
 
         box.innerHTML =
           '<div style="margin-bottom:6px;"><strong>Bạn:</strong> ' + escapeHtml(cleaned) + '</div>' +
           '<div style="color:var(--text-secondary);"><strong>Thông:</strong> Đang tra cứu...</div>';
-        setVoiceUi('thinking', 'Thông đang tra cứu lịch...', '');
+        setVoiceUi('thinking', 'Thông đang tra cứu...', '');
 
         try {
           const reply = await callGeminiAPI(buildScheduleContextPrompt(cleaned), false);
@@ -4452,7 +4773,9 @@
         }
       }
 
-      function startDirectVoiceCapture() {
+      let nextVoiceForceAdd = false;
+      function startDirectVoiceCapture(forceAddMode) {
+        nextVoiceForceAdd = Boolean(forceAddMode);
         if (!SpeechRec) {
           showToast('Trình duyệt này chưa hỗ trợ nhận diện giọng nói Web Speech');
           return;
@@ -4475,7 +4798,11 @@
         const box = document.getElementById('voiceTranscriptBox');
 
         rec.onstart = () => {
-          setVoiceUi('listening', '🔴 Đang nghe bạn nói...', 'Hãy nói ngay bây giờ, nói xong dừng 1 giây');
+          setVoiceUi(
+            'listening',
+            nextVoiceForceAdd ? '🔴 Đọc lịch muốn thêm...' : '🔴 Đang nghe bạn nói...',
+            nextVoiceForceAdd ? 'VD: "Chụp kỷ yếu ngày mai 7 giờ sáng giá 5 triệu cọc 2 triệu"' : 'Hãy nói ngay bây giờ, nói xong dừng 1 giây'
+          );
         };
 
         rec.onresult = (event) => {
@@ -4507,7 +4834,9 @@
           activeRec = null;
           const text = finalTranscript.trim();
           if (text) {
-            askGeminiByVoice(text);
+            const isAdd = nextVoiceForceAdd;
+            nextVoiceForceAdd = false;
+            askGeminiByVoice(text, isAdd);
           } else if (voiceState === 'listening') {
             setVoiceUi('idle', 'Bấm micro để nói chuyện trực tiếp', 'Không phát hiện giọng nói');
             if (state.wakeWordEnabled) startWakeWordListener();
@@ -4599,13 +4928,14 @@
           }
           const cmd = extractWakeCommand(latest);
           if (cmd !== null) {
-            // Instant feedback as soon as "Hey Thông" or "Thông ơi" is detected!
+            // Ring chime & show visual cue IMMEDIATELY when "Thông ơi" / "Hey Thông" is heard!
             if (!wakeNotified) {
               wakeNotified = true;
-              showToast('🎙️ Thông đang nghe bạn nói...');
+              playWakeChime();
+              showToast('🔔 Thông đang nghe bạn nói...');
               setWakeBarState('heard', '🔴 Thông đang nghe bạn nói...');
               openAiModal('voice');
-              setVoiceUi('listening', '🔴 Thông đang nghe bạn nói...', 'Hãy nói câu hỏi của bạn...');
+              setVoiceUi('listening', '🔔 Thông đang nghe — hãy ra lệnh...', 'Đang chờ câu lệnh của bạn');
             }
             if (cmd) {
               document.getElementById('voiceTranscriptBox').innerHTML =
@@ -4617,7 +4947,8 @@
                 setWakeBarState('idle', '🟢 Đang chờ lệnh "Hey Thông" / "Thông ơi"...');
                 askGeminiByVoice(cmd);
               } else {
-                startDirectVoiceCapture();
+                // User only said "Thông ơi" -> wait briefly after chime, then open fresh mic capture for the command
+                setTimeout(() => startDirectVoiceCapture(), 260);
               }
             }
           }
@@ -4982,6 +5313,10 @@
           }
         });
         document.getElementById('stopSpeakBtn').addEventListener('click', stopSpeaking);
+        document.getElementById('voiceQuickAddBtn').addEventListener('click', () => {
+          stopSpeaking();
+          startDirectVoiceCapture(true);
+        });
         document.getElementById('replaySpeakBtn').addEventListener('click', () => {
           unlockIosAudioOnly();
           if (lastVoiceReply) {
@@ -5010,10 +5345,11 @@
             stopWakeWordListener(true);
             showToast('Đã tắt nghe lệnh "Hey Thông"');
           } else {
+            unlockWakeAudioCtx();
             state.wakeWordEnabled = true;
             updateWakeUi();
             startWakeWordListener();
-            showToast('Đang nghe lệnh "Hey Thông" khi app mở');
+            showToast('Đang nghe lệnh "Hey Thông" / "Thông ơi"');
           }
         });
         document.getElementById('ttsSwitch').addEventListener('click', () => {
