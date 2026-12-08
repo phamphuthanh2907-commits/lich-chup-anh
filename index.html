@@ -1498,6 +1498,13 @@
           <div class="settings-group">
             <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">
               <div>
+                <label class="form-label" for="assistantNameInput">Tên trợ lý ảo (mặc định: Thông)</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" class="form-input" id="assistantNameInput" placeholder="VD: Thông, Na, Trợ lý..." maxlength="20" />
+                  <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="saveAssistantNameBtn" style="white-space:nowrap;">Lưu tên</button>
+                </div>
+              </div>
+              <div>
                 <label class="form-label" for="geminiApiKeyInput">Gemini API Key (lấy miễn phí tại Google AI Studio)</label>
                 <input type="password" class="form-input" id="geminiApiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
               </div>
@@ -1600,7 +1607,7 @@
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
                 <button type="button" class="text-btn" id="openWhatsNewBtn" style="font-size:12px; padding:4px 8px;">Có gì mới?</button>
-                <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v3.3</span>
+                <span class="pill pill-deposit" id="appVersionBadge" style="font-size:13px; padding:5px 10px;">v3.4</span>
               </div>
             </div>
             <div class="settings-row">
@@ -1900,8 +1907,8 @@
           <div class="settings-group" style="margin-top:8px;">
             <div class="settings-row">
               <div>
-                <div class="settings-row-title" style="font-size:14px;">Gọi nhanh "Hey Thông"</div>
-                <div class="settings-row-sub">Nghe lệnh "Hey Thông" hoặc "Thông ơi" khi app đang mở</div>
+                <div class="settings-row-title" style="font-size:14px;" id="wakeSwitchTitle">Gọi nhanh "Hey Thông"</div>
+                <div class="settings-row-sub" id="wakeSwitchSub">Nghe lệnh "Hey Thông" hoặc "Thông ơi" khi app đang mở</div>
               </div>
               <button type="button" class="ios-switch" id="wakeWordSwitch" role="switch" aria-checked="false" aria-label="Bật gọi nhanh Hey Thông"></button>
             </div>
@@ -1914,7 +1921,7 @@
             </div>
             <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:8px;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <label class="form-label" for="geminiVoiceSelect" style="margin:0;">Giọng đọc của Thông</label>
+                <label class="form-label" for="geminiVoiceSelect" id="voiceSelectLabel" style="margin:0;">Giọng đọc của Thông</label>
                 <button type="button" class="text-btn" id="testVoiceBtn" style="padding:2px 8px; font-size:12px;">🔊 Nghe thử</button>
               </div>
               <select class="form-select" id="geminiVoiceSelect">
@@ -2016,13 +2023,18 @@
 
       const STORAGE_KEY = 'shootcal_ios_pwa_v1';
       const LAST_SEEN_VERSION_KEY = 'shootcal_last_seen_version';
-      const APP_VERSION = 'v3.3';
+      const APP_VERSION = 'v3.4';
       const DEFAULT_DEADLINE_DAYS = 14;
       const CHANGELOG_LATEST = {
-        version: 'v3.3',
-        headline: 'Cập nhật ShootCal v3.3',
-        subtitle: 'Trợ lý Thông siêu tốc, thêm lịch bằng giọng nói & chuông báo hiệu',
+        version: 'v3.4',
+        headline: 'Cập nhật ShootCal v3.4',
+        subtitle: 'Tổng hợp nâng cấp từ 3.1, 3.2 & Tùy chỉnh tên trợ lý',
         items: [
+          {
+            icon: '🗣️',
+            title: 'Đổi tên trợ lý ảo tùy ý',
+            desc: 'Cho phép bạn đổi tên trợ lý Thông trong cài đặt tab Ekip (nếu bạn ghét Thông). Lệnh gọi "Hey ..." và "... ơi" cũng tự đổi theo tên mới!'
+          },
           {
             icon: '⚡',
             title: 'Tra cứu lịch & doanh thu tức thì (0 giây)',
@@ -2035,8 +2047,8 @@
           },
           {
             icon: '🔔',
-            title: 'Âm thanh báo hiệu khi gọi "Thông ơi"',
-            desc: 'Vang tiếng chuông "ting-ting" ngay khi bạn gọi Thông ơi / Hey Thông để báo hiệu đang nghe lệnh rồi mới trả lời.'
+            title: 'Âm thanh báo hiệu khi gọi trợ lý',
+            desc: 'Vang tiếng chuông "ting-ting" ngay khi bạn gọi tên trợ lý để báo hiệu đang nghe lệnh rồi mới trả lời.'
           },
           {
             icon: '🚀',
@@ -2321,6 +2333,7 @@
         jobs: [],
         crewList: ['Thợ chính', 'Thợ phụ', 'Quay Highlight', 'Vận hành Photobooth'],
         appTitle: 'ShootCal',
+        assistantName: 'Thông',
         themeMode: 'auto',
         darkMode: false,
         dayColors: {},
@@ -2391,6 +2404,7 @@
             if (Array.isArray(saved.jobs)) state.jobs = saved.jobs;
             if (Array.isArray(saved.crewList) && saved.crewList.length) state.crewList = saved.crewList;
             if (typeof saved.appTitle === 'string' && saved.appTitle.trim()) state.appTitle = saved.appTitle.trim();
+            if (typeof saved.assistantName === 'string' && saved.assistantName.trim()) state.assistantName = saved.assistantName.trim();
             if (typeof saved.darkMode === 'boolean') state.darkMode = saved.darkMode;
             if (saved.dayColors && typeof saved.dayColors === 'object') state.dayColors = saved.dayColors;
             if (['light', 'dark', 'auto'].includes(saved.themeMode)) {
@@ -2418,6 +2432,7 @@
             jobs: state.jobs,
             crewList: state.crewList,
             appTitle: state.appTitle,
+            assistantName: state.assistantName,
             themeMode: state.themeMode,
             darkMode: state.darkMode,
             dayColors: state.dayColors,
@@ -3292,6 +3307,8 @@
         if (vSel) vSel.value = state.geminiConfig.voiceName || 'Aoede';
         const titleInput = document.getElementById('customAppTitleInput');
         if (titleInput) titleInput.value = state.appTitle || 'ShootCal';
+        const asstInput = document.getElementById('assistantNameInput');
+        if (asstInput) asstInput.value = getAssistantName();
 
         const wrap = document.getElementById('crewManageList');
         wrap.innerHTML = '';
@@ -4259,6 +4276,30 @@
         } catch (e) {}
       }
 
+      function getAssistantName() {
+        return (state.assistantName || 'Thông').trim() || 'Thông';
+      }
+
+      function stripVietnameseTones(str) {
+        return String(str || '')
+          .normalize('NFD')
+          .replace(/[̀-ͯ]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D');
+      }
+
+      function syncAssistantNameUi() {
+        const name = getAssistantName();
+        const t1 = document.getElementById('wakeSwitchTitle');
+        const t2 = document.getElementById('wakeSwitchSub');
+        const t3 = document.getElementById('voiceSelectLabel');
+        const hdrBtn = document.getElementById('openVoiceBtn');
+        if (t1) t1.textContent = 'Gọi nhanh "Hey ' + name + '"';
+        if (t2) t2.textContent = 'Nghe lệnh "Hey ' + name + '" hoặc "' + name + ' ơi" khi app đang mở';
+        if (t3) t3.textContent = 'Giọng đọc của ' + name;
+        if (hdrBtn) hdrBtn.title = 'Nói chuyện với ' + name + ' (Gemini)';
+      }
+
       function setVoiceUi(nextState, statusText, subText) {
         voiceState = nextState;
         const orb = document.getElementById('voiceOrbBtn');
@@ -4284,7 +4325,8 @@
           if (window.speechSynthesis) window.speechSynthesis.cancel();
         } catch (e) {}
         if (voiceState === 'speaking') {
-          setVoiceUi('idle', 'Bấm micro để nói tiếp', 'Hoặc gọi "Hey Thông" khi bật chế độ nghe lệnh');
+          const n = getAssistantName();
+          setVoiceUi('idle', 'Bấm micro để nói tiếp', 'Hoặc gọi "Hey ' + n + '" / "' + n + ' ơi"');
         }
       }
 
@@ -4320,7 +4362,7 @@
             window.speechSynthesis.cancel();
             const chunks = splitForIosSpeech(text);
             if (!chunks.length) { if (onDone) onDone(); return; }
-            setVoiceUi('speaking', 'Thông đang trả lời (giọng máy)...', 'Bấm "Dừng đọc" để ngắt');
+            setVoiceUi('speaking', getAssistantName() + ' đang trả lời (giọng máy)...', 'Bấm "Dừng đọc" để ngắt');
             let idx = 0;
             function speakNext() {
               if (idx >= chunks.length || voiceState !== 'speaking') {
@@ -4384,7 +4426,7 @@
             lastAudioVoice = voiceChoice;
           }
 
-          setVoiceUi('speaking', 'Thông đang trả lời (' + voiceChoice + ')...', 'Bấm "Dừng đọc" hoặc micro để ngắt');
+          setVoiceUi('speaking', getAssistantName() + ' đang trả lời (' + voiceChoice + ')...', 'Bấm "Dừng đọc" hoặc micro để ngắt');
           ttsAudio.src = audioUrl;
           ttsAudio.volume = 1;
           ttsAudio.onended = () => {
@@ -4667,7 +4709,7 @@
         };
 
         return [
-          'Bạn là trợ lý giọng nói tên "Thông" trong app ShootCal. Trả lời cực kỳ ngắn gọn, tự nhiên, đúng số liệu bằng tiếng Việt (không dùng markdown).',
+          'Bạn là trợ lý giọng nói tên "' + getAssistantName() + '" trong app ShootCal. Trả lời cực kỳ ngắn gọn, tự nhiên, đúng số liệu bằng tiếng Việt (không dùng markdown).',
           'Số liệu đã tính sẵn chính xác: ' + JSON.stringify(summary),
           'Danh sách lịch gần đây: ' + JSON.stringify(compactJobs),
           'Câu hỏi: ' + userQuery
@@ -4739,11 +4781,12 @@
           return;
         }
 
+        const aName = getAssistantName();
         const localAnswer = tryAnswerLocally(cleaned);
         if (localAnswer) {
           box.innerHTML =
             '<div style="margin-bottom:8px;"><strong>Bạn:</strong> ' + escapeHtml(cleaned) + '</div>' +
-            '<div><strong>Thông:</strong> ' + escapeHtml(localAnswer) + '</div>';
+            '<div><strong>' + escapeHtml(aName) + ':</strong> ' + escapeHtml(localAnswer) + '</div>';
           speakVietnamese(localAnswer, () => {
             if (state.wakeWordEnabled) startWakeWordListener();
           });
@@ -4752,15 +4795,15 @@
 
         box.innerHTML =
           '<div style="margin-bottom:6px;"><strong>Bạn:</strong> ' + escapeHtml(cleaned) + '</div>' +
-          '<div style="color:var(--text-secondary);"><strong>Thông:</strong> Đang tra cứu...</div>';
-        setVoiceUi('thinking', 'Thông đang tra cứu...', '');
+          '<div style="color:var(--text-secondary);"><strong>' + escapeHtml(aName) + ':</strong> Đang tra cứu...</div>';
+        setVoiceUi('thinking', aName + ' đang tra cứu...', '');
 
         try {
           const reply = await callGeminiAPI(buildScheduleContextPrompt(cleaned), false);
           const cleanReply = reply.replace(/[*#_`]/g, '').trim();
           box.innerHTML =
             '<div style="margin-bottom:8px;"><strong>Bạn:</strong> ' + escapeHtml(cleaned) + '</div>' +
-            '<div><strong>Thông:</strong> ' + escapeHtml(cleanReply) + '</div>';
+            '<div><strong>' + escapeHtml(aName) + ':</strong> ' + escapeHtml(cleanReply) + '</div>';
           speakVietnamese(cleanReply, () => {
             if (state.wakeWordEnabled) startWakeWordListener();
           });
@@ -4852,8 +4895,14 @@
 
       function extractWakeCommand(transcript) {
         const lower = (transcript || '').toLowerCase().trim();
-        const triggers = ['hey thông', 'hây thông', 'ê thông', 'này thông', 'thông ơi', 'hey thong', 'thong oi'];
+        const rawName = getAssistantName().toLowerCase();
+        const asciiName = stripVietnameseTones(rawName);
+        const triggers = [
+          'hey ' + rawName, 'hây ' + rawName, 'ê ' + rawName, 'này ' + rawName, rawName + ' ơi',
+          'hey ' + asciiName, asciiName + ' oi'
+        ];
         for (const trig of triggers) {
+          if (!trig.trim()) continue;
           const idx = lower.indexOf(trig);
           if (idx !== -1) {
             return transcript.slice(idx + trig.length).replace(/^[\s,.:!?-]+/, '').trim();
@@ -4870,8 +4919,9 @@
           bar.className = 'wake-bar';
           return;
         }
+        const n = getAssistantName();
         bar.className = 'wake-bar active' + (mode === 'heard' ? ' heard' : '');
-        txt.textContent = text || '🟢 Đang chờ lệnh "Hey Thông" / "Thông ơi"...';
+        txt.textContent = text || ('🟢 Đang chờ lệnh "Hey ' + n + '" / "' + n + ' ơi"...');
       }
 
       function updateWakeUi() {
@@ -4931,11 +4981,12 @@
             // Ring chime & show visual cue IMMEDIATELY when "Thông ơi" / "Hey Thông" is heard!
             if (!wakeNotified) {
               wakeNotified = true;
+              const n = getAssistantName();
               playWakeChime();
-              showToast('🔔 Thông đang nghe bạn nói...');
-              setWakeBarState('heard', '🔴 Thông đang nghe bạn nói...');
+              showToast('🔔 ' + n + ' đang nghe bạn nói...');
+              setWakeBarState('heard', '🔴 ' + n + ' đang nghe bạn nói...');
               openAiModal('voice');
-              setVoiceUi('listening', '🔔 Thông đang nghe — hãy ra lệnh...', 'Đang chờ câu lệnh của bạn');
+              setVoiceUi('listening', '🔔 ' + n + ' đang nghe — hãy ra lệnh...', 'Đang chờ câu lệnh của bạn');
             }
             if (cmd) {
               document.getElementById('voiceTranscriptBox').innerHTML =
@@ -5063,6 +5114,7 @@
       // Render only the active tab for smooth 60fps iOS performance
       function renderAll() {
         applyTheme();
+        syncAssistantNameUi();
         updateTabBadges();
         renderColorAlerts();
         if (state.activeTab === 'calendar') renderCalendar();
@@ -5338,7 +5390,7 @@
           const sw = document.getElementById('ttsSwitch');
           sw.classList.add('on');
           sw.setAttribute('aria-checked', 'true');
-          speakVietnamese('Chào bạn, mình là Thông, trợ lý lịch quay chụp của bạn. Hôm nay bạn cần kiểm tra lịch nào?', null, false);
+          speakVietnamese('Chào bạn, mình là ' + getAssistantName() + ', trợ lý lịch quay chụp của bạn. Hôm nay bạn cần kiểm tra lịch nào?', null, false);
         });
         document.getElementById('wakeWordSwitch').addEventListener('click', () => {
           if (state.wakeWordEnabled) {
@@ -5434,6 +5486,15 @@
         });
 
         // Settings & Sync
+        document.getElementById('saveAssistantNameBtn').addEventListener('click', () => {
+          const val = document.getElementById('assistantNameInput').value.trim() || 'Thông';
+          state.assistantName = val;
+          persistState(false);
+          syncAssistantNameUi();
+          updateWakeUi();
+          showToast('Đã đổi tên trợ lý thành: ' + val);
+        });
+
         document.getElementById('saveAppTitleBtn').addEventListener('click', () => {
           const val = document.getElementById('customAppTitleInput').value.trim() || 'ShootCal';
           state.appTitle = val;
